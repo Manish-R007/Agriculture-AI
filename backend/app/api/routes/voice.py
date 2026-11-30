@@ -36,14 +36,59 @@ class SynthesizeRequest(BaseModel):
 
 
 EXTERNAL_CHAT_LANGUAGES = {
+    "ar": "arabic",
+    "as": "assamese",
+    "bg": "bulgarian",
+    "brx": "bodo",
+    "ca": "catalan",
+    "zh": "chinese",
+    "hr": "croatian",
+    "cs": "czech",
+    "da": "danish",
+    "nl": "dutch",
     "en": "english",
+    "et": "estonian",
+    "fi": "finnish",
+    "fr": "french",
+    "de": "german",
+    "el": "greek",
     "hi": "hindi",
     "bn": "bengali",
+    "gu": "gujarati",
+    "hu": "hungarian",
+    "id": "indonesian",
+    "it": "italian",
+    "ja": "japanese",
+    "ks": "kashmiri",
     "kn": "kannada",
+    "ko": "korean",
+    "kok": "konkani",
+    "lv": "latvian",
+    "lt": "lithuanian",
+    "ms": "malay",
+    "ml": "malayalam",
     "mr": "marathi",
+    "ne": "nepali",
+    "no": "norwegian",
+    "or": "odia",
+    "pa": "punjabi",
+    "pl": "polish",
+    "pt": "portuguese",
+    "ro": "romanian",
+    "ru": "russian",
+    "sk": "slovak",
+    "sl": "slovenian",
+    "es": "spanish",
+    "sv": "swedish",
+    "sat": "santali",
+    "sd": "sindhi",
+    "tl": "tagalog",
     "ta": "tamil",
     "te": "telugu",
-    "ml": "malayalam",
+    "tr": "turkish",
+    "uk": "ukrainian",
+    "ur": "urdu",
+    "vi": "vietnamese",
 }
 
 
@@ -240,7 +285,8 @@ async def browser_voice_chat(
 ):
     """Deepgram STT -> configured external chat API -> Deepgram TTS."""
     audio_bytes = await audio.read()
-    selected_language = normalize_language_code(language_hint) or "en"
+    # An empty/auto hint lets Nova-3 detect the language from each recording.
+    selected_language = normalize_language_code(language_hint)
     transcript = await transcribe_audio_deepgram(
         audio_bytes=audio_bytes,
         content_type=audio.content_type or "application/octet-stream",
@@ -256,9 +302,11 @@ async def browser_voice_chat(
                 "Record a clear phrase for a few seconds and try again."
             ),
         )
-    chat_result = await _request_external_chat(user_text, _external_chat_language(selected_language))
+    spoken_language = normalize_language_code(transcript.get("language")) or selected_language
+    chat_result = await _request_external_chat(user_text, _external_chat_language(spoken_language))
     reply = chat_result["reply"].strip()
-    reply_language = str(chat_result.get("reply_language") or "auto")
+    # The speaker's detected language is authoritative for both the response and TTS.
+    reply_language = spoken_language or str(chat_result.get("reply_language") or "auto")
     convo = await _save_external_voice_turn(
         user=current_user,
         conversation_id=conversation_id,
@@ -270,9 +318,9 @@ async def browser_voice_chat(
     tts_error = None
     try:
         tts_language = resolve_tts_language(
-            reply_language,
             transcript.get("language"),
             selected_language,
+            reply_language,
         )
         tts_bytes = await synthesize_speech_deepgram(reply, tts_language)
         audio_base64 = base64.b64encode(tts_bytes).decode("ascii")

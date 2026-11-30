@@ -4,33 +4,8 @@ import { AlertCircle, Loader2, Mic, Square, Volume2, VolumeX } from 'lucide-reac
 import { aiService } from '../../services/marketplaceService';
 import { useLanguage } from '../../context/LanguageContext';
 
-const SPOKEN_LANGUAGES = [
-  ['en', 'English'],
-  ['hi', 'Hindi'],
-  ['bn', 'Bengali'],
-  ['gu', 'Gujarati'],
-  ['kn', 'Kannada'],
-  ['mr', 'Marathi'],
-  ['ta', 'Tamil'],
-  ['te', 'Telugu'],
-  ['ur', 'Urdu'],
-];
-
-const TRANSCRIBED_ONLY_LANGUAGES = [
-  ['as', 'Assamese'],
-  ['brx', 'Bodo'],
-  ['ks', 'Kashmiri'],
-  ['kok', 'Konkani'],
-  ['ml', 'Malayalam'],
-  ['ne', 'Nepali'],
-  ['or', 'Odia'],
-  ['pa', 'Punjabi'],
-  ['sat', 'Santali'],
-  ['sd', 'Sindhi'],
-];
-
 export default function VoiceAssistantPanel({ conversationId, onConversationUpdate }) {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const [recording, setRecording] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -38,7 +13,6 @@ export default function VoiceAssistantPanel({ conversationId, onConversationUpda
   const [errorMsg, setErrorMsg] = useState('');
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [micLevel, setMicLevel] = useState(0);
-  const [speechLanguage, setSpeechLanguage] = useState(language === 'kn' ? 'kn' : 'en');
 
   const mediaRecorderRef = useRef(null);
   const chunksRef = useRef([]);
@@ -119,7 +93,7 @@ export default function VoiceAssistantPanel({ conversationId, onConversationUpda
     setProcessing(true);
     setErrorMsg('');
     try {
-      const response = await aiService.deepgramVoiceChat(audioBlob, conversationId, speechLanguage);
+      const response = await aiService.deepgramVoiceChat(audioBlob, conversationId, 'auto');
       setTurns((previous) => [
         ...previous,
         { role: 'user', text: response.user_text },
@@ -219,29 +193,9 @@ export default function VoiceAssistantPanel({ conversationId, onConversationUpda
             Voice chat with Deepgram
           </div>
           <div className="text-slate-500">
-            Deepgram transcribes your recording and reads the reply aloud in the language you choose.
+            Deepgram detects the language you speak and reads the reply aloud in that language.
           </div>
         </div>
-        <label className="flex items-center gap-2 text-xs font-semibold">
-          Voice language
-          <select
-            value={speechLanguage}
-            onChange={(event) => setSpeechLanguage(event.target.value)}
-            disabled={recording || processing}
-            className="px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 dark:bg-slate-900"
-          >
-            <optgroup label="Transcribe and speak">
-              {SPOKEN_LANGUAGES.map(([code, label]) => (
-                <option key={code} value={code}>{label}</option>
-              ))}
-            </optgroup>
-            <optgroup label="Transcribe only">
-              {TRANSCRIBED_ONLY_LANGUAGES.map(([code, label]) => (
-                <option key={code} value={code}>{label}</option>
-              ))}
-            </optgroup>
-          </select>
-        </label>
       </div>
 
       {errorMsg && (
@@ -252,7 +206,7 @@ export default function VoiceAssistantPanel({ conversationId, onConversationUpda
       )}
 
       <p className="text-xs text-slate-500">
-        Choose the language you will speak, record for a few seconds, then stop. Deepgram transcribes it and speaks the reply in that language. Assamese, Bodo, Kashmiri, Konkani, Malayalam, Nepali, Odia, Punjabi, Santali, and Sindhi are transcribed only, because Deepgram has no voice for them.
+        Speak naturally in any language supported by speech recognition. The assistant uses the detected language for its text reply and voice. Spoken audio depends on Deepgram having a voice for that language.
       </p>
 
       <div className="flex flex-col items-center justify-center py-6 gap-4 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-200 dark:border-slate-800">

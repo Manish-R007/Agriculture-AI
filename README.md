@@ -22,7 +22,7 @@ AgriConnect AI connects farmers directly with buyers through a transparent, stoc
 6. **AI Agricultural Assistant (OpenRouter + LangChain)**:
    - Grounded in live MongoDB tools (queries actual listings, stored market prices, transactions, and reward points — never fabricates business data).
 7. **Voice Assistant**:
-   - Voice mode records microphone audio, transcribes it with Deepgram, sends `{"text": transcript, "language": "auto"}` to `VOICE_CHAT_API_URL`, and uses Deepgram to speak the reply. Typed messages continue to use the existing OpenRouter assistant.
+   - Voice mode records microphone audio, automatically detects the spoken language with Deepgram, sends the transcript and detected language to `VOICE_CHAT_API_URL`, and uses a matching Deepgram voice for the reply when available. Typed messages continue to use the existing OpenRouter assistant.
 8. **Multilingual Interface (`en` / `kn`) & Dark Mode**:
    - Central JSON translation dictionaries (`frontend/src/i18n/locales/en.json`, `kn.json`) ready for adding further Indian languages.
 9. **Agricultural Equipment Marketplace**:
@@ -45,7 +45,7 @@ AgriConnect AI connects farmers directly with buyers through a transparent, stoc
 - **Database**: MongoDB (Local Windows Service — **no Docker**)
 - **Payments**: Razorpay Test Mode (`razorpay` Python SDK + Checkout.js)
 - **AI & ML**: OpenRouter + LangChain, Scikit-learn, Pandas, NumPy
-- **Voice**: Deepgram STT/TTS; voice chat calls the configured `VOICE_CHAT_API_URL` (typed chat remains OpenRouter). Legacy ElevenLabs endpoints remain available separately.
+- **Voice**: Deepgram STT/TTS with automatic language detection; voice chat asks the configured `VOICE_CHAT_API_URL` to reply in the detected language and uses a matching Deepgram voice when available (typed chat remains OpenRouter). Legacy ElevenLabs endpoints remain available separately.
 
 ---
 

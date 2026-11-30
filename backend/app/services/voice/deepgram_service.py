@@ -41,13 +41,46 @@ LANGUAGE_NAMES = {
 
 TTS_VOICE_BY_LANGUAGE = {
     "bn": "flux-afsana-bn",
+    "bg": "flux-desislava-bg",
+    "ca": "flux-jordi-ca",
+    "zh": "flux-bo-zh",
+    "hr": "flux-dalibor-hr",
+    "cs": "flux-jakub-cs",
+    "da": "flux-pernille-da",
+    "nl": "flux-anouk-nl",
+    "et": "flux-triin-et",
+    "fi": "flux-kirsi-fi",
+    "fr": "flux-arnaud-fr",
+    "de": "flux-benjamin-de",
+    "el": "flux-kostas-el",
     "gu": "flux-bhavna-gu",
     "hi": "flux-anjali-hi",
+    "hu": "flux-bence-hu",
+    "id": "flux-dewi-id",
+    "it": "flux-angela-it",
+    "ja": "flux-ayumi-ja",
     "kn": "flux-manjunath-kn",
+    "ko": "flux-eunji-ko",
+    "lv": "flux-agnese-lv",
+    "lt": "flux-goda-lt",
+    "ms": "flux-haziq-ms",
     "mr": "flux-pooja-mr",
+    "no": "flux-erlend-no",
+    "pl": "flux-bartosz-pl",
+    "pt": "flux-bianca-pt",
+    "ro": "flux-cosmin-ro",
+    "ru": "flux-andrei-ru",
+    "sk": "flux-dominika-sk",
+    "sl": "flux-gregor-sl",
+    "es": "flux-aina-es",
+    "sv": "flux-axel-sv",
+    "tl": "flux-jerome-tl",
     "ta": "flux-kavya-ta",
     "te": "flux-sravani-te",
+    "tr": "flux-gizem-tr",
+    "uk": "flux-denys-uk",
     "ur": "flux-ambreen-ur",
+    "vi": "flux-hoa-vi",
 }
 
 
@@ -86,10 +119,9 @@ def resolve_tts_language(
     selected_language: Optional[str],
 ) -> str:
     """Choose the language used to speak the chat reply."""
-    known = MULTILINGUAL_STT_LANGUAGES | MONOLINGUAL_STT_LANGUAGES
     for candidate in (reply_language, detected_language, selected_language):
         code = normalize_language_code(candidate)
-        if code in known:
+        if code:
             return code
     return "en"
 
