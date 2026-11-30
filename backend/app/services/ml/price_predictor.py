@@ -414,13 +414,66 @@ def _compare_expected_price(expected_price: float, series: list[dict], forecast:
     }
 
 
+async def get_crop_price_reference(
+    crop_name: str,
+    expected_price: float,
+    state: Optional[str] = None,
+    district: Optional[str] = None,
+) -> dict:
+    """Return a recent, location-scoped price band for a live crop listing."""
+    query = {
+        "crop_name": {
+            "$regex": f"^{re.escape(crop_name.strip())}$",
+            "$options": "i",
+        }
+    }
+    if state:
+        query["state"] = {"$regex": f"^{re.escape(state.strip())}$", "$options": "i"}
+    if district:
+        query["district"] = {"$regex": f"^{re.escape(district.strip())}$", "$options": "i"}
+
+    location_label = ", ".join(value for value in (district, state) if value) or "all available locations"
+    docs = await MarketPrice.find(query).sort([("price_date", 1), ("fetched_at", 1)]).to_list()
+    if not docs:
+        return {
+            "available": False,
+            "crop_name": crop_name,
+            "location": location_label,
+            "reason": f"No stored market price records match {crop_name} in {location_label}.",
+        }
+
+    selected, source, scope = _select_forecast_source(docs)
+    series = _daily_series(selected)
+    forecast = _forecast_target(series, "price", 7)
+    comparison = _compare_expected_price(expected_price, series, forecast)
+    selected_location = (
+        f"records in {location_label}"
+        if state or district
+        else scope
+    )
+    latest_date = max(
+        (doc.price_date or doc.fetched_at for doc in selected),
+        default=None,
+    )
+    return {
+        "available": comparison.get("available", False),
+        "crop_name": crop_name,
+        "location": location_label,
+        "expected_price_analysis": comparison,
+        "forecast_source": source,
+        "forecast_scope": selected_location,
+        "latest_record_date": latest_date.isoformat() if latest_date else None,
+        "reason": comparison.get("reason"),
+    }
+
+
 async def analyze_crop_market_and_predict(
     crop_name: str,
     days_ahead: int = 7,
     expected_price: Optional[float] = None,
 ) -> dict:
     """Forecast observed price and arrival series for a crop, with honest limits."""
-    regex = {"$regex": re.escape(crop_name.strip()), "$options": "i"}
+    regex = {"$regex": f"^{re.escape(crop_name.strip())}$", "$options": "i"}
     price_docs = (
         await MarketPrice.find({"crop_name": regex})
         .sort([("price_date", 1), ("fetched_at", 1)])
@@ -669,7 +722,7 @@ async def rank_market_options(
     days_ahead: int = 7,
 ) -> dict:
     """Rank named markets by forecast price less farmer-supplied transport cost."""
-    regex = {"$regex": re.escape(crop_name.strip()), "$options": "i"}
+    regex = {"$regex": f"^{re.escape(crop_name.strip())}$", "$options": "i"}
     docs = await MarketPrice.find({"crop_name": regex}).to_list()
     by_market = defaultdict(list)
     for doc in docs:

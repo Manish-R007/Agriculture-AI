@@ -30,6 +30,7 @@ def get_voice_config_status() -> dict:
     return {
         "elevenlabs_configured": bool(key and "your-elevenlabs" not in key),
         "voice_id_configured": bool(voice_id and "your-voice-id" not in voice_id),
+        "external_chat_configured": bool(settings.VOICE_CHAT_API_URL.strip()),
         "agent_configured": bool(agent_id),
         "stt_model": settings.ELEVENLABS_STT_MODEL_ID,
         "tts_model": settings.ELEVENLABS_MODEL_ID,
@@ -41,21 +42,21 @@ async def transcribe_audio_scribe(
     audio_bytes: bytes,
     filename: str = "audio.webm",
     content_type: str = "audio/webm",
-    language: str = "en",
+    language: str = "auto",
 ) -> dict:
-    """Transcribe speech to text using ElevenLabs Scribe (supports English & Kannada)."""
+    """Transcribe speech with ElevenLabs Scribe, optionally auto-detecting language."""
     api_key = _require_elevenlabs_key()
     # ISO 639-3 codes used by ElevenLabs Scribe: 'kan' for Kannada, 'eng' for English
-    lang_code = "kan" if language == "kn" else "eng"
+    lang_code = {"kn": "kan", "en": "eng"}.get(language)
+    form_data = {"model_id": settings.ELEVENLABS_STT_MODEL_ID}
+    if lang_code:
+        form_data["language_code"] = lang_code
 
     async with httpx.AsyncClient(timeout=45.0) as client:
         resp = await client.post(
             f"{ELEVENLABS_BASE_URL}/speech-to-text",
             headers={"xi-api-key": api_key},
-            data={
-                "model_id": settings.ELEVENLABS_STT_MODEL_ID,
-                "language_code": lang_code,
-            },
+            data=form_data,
             files={"file": (filename, audio_bytes, content_type)},
         )
 
@@ -68,7 +69,8 @@ async def transcribe_audio_scribe(
     data = resp.json()
     return {
         "text": (data.get("text") or "").strip(),
-        "language_code": data.get("language_code", lang_code),
+        "language_code": data.get("language_code") or lang_code,
+        "language_probability": data.get("language_probability"),
     }
 
 

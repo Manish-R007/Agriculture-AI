@@ -57,14 +57,16 @@ Interactive OpenAPI Docs: `http://localhost:8000/docs`
 
 ## Market Intelligence & ML (`/api/market`)
 - `GET /api/market/prices` — Stored market records (price, MSP, arrivals, source, date) + `latest_updated_at`
-- `POST /api/market/sync` — Sync from `data.gov.in` Agmarknet API
+- `POST /api/market/sync` — Sync from `data.gov.in` Agmarknet API, optionally filtered by crop (`commodity`) and state; requires `DATA_GOV_API_KEY`
 - `POST /api/market/import-csv` — Import dated Agmarknet or commodity price/arrival CSV records; repeat uploads update matching rows
+- `GET /api/market/benchmark` — Compare a listing's expected price (INR/quintal) with its crop's stored recent price band; optionally scope to state and district
 - `GET /api/market/predict` — Per-crop price, arrival, and source-provided demand forecasts; optional expected-price comparison; platform bid-count forecast; chronological baseline metrics
 - `POST /api/market/recommend` — Rank named markets by forecast price minus farmer-provided or imported transport cost per quintal; returns an unavailable reason if location, price history, or cost data is missing
 
 ## AI & ElevenLabs Voice (`/api/ai`, `/api/voice`)
 - `POST /api/ai/chat`, `GET /api/ai/conversations`, `GET /api/ai/conversations/{id}`, `DELETE /api/ai/conversations/{id}`
-- `GET /api/voice/status`, `POST /api/voice/transcribe`, `POST /api/voice/synthesize`, `POST /api/voice/converse`, `GET /api/voice/agent-signed-url`
+- `POST /api/voice/external-chat` — Voice-only ElevenLabs auto-transcription → external chat API (`{text, language: "auto"}`) → ElevenLabs speech; saves the turn to conversation history
+- `GET /api/voice/status`, `POST /api/voice/transcribe`, `POST /api/voice/synthesize`, `POST /api/voice/converse` (legacy OpenRouter voice path), `GET /api/voice/agent-signed-url`
 
 ## Chat, Notifications & Admin (`/api/chat`, `/api/notifications`, `/api/admin`, `/ws`)
 - `POST /api/chat/send`, `GET /api/chat/conversations`, `GET /api/chat/messages/{user_id}`

@@ -87,6 +87,17 @@ export const marketService = {
         },
       })
       .then((r) => r.data),
+  benchmark: (crop_name, expected_price, state, district) =>
+    api
+      .get('/api/market/benchmark', {
+        params: {
+          crop_name,
+          expected_price,
+          ...(state ? { state } : {}),
+          ...(district ? { district } : {}),
+        },
+      })
+      .then((r) => r.data),
   recommend: (data) => api.post('/api/market/recommend', data).then((r) => r.data),
 };
 
@@ -98,13 +109,14 @@ export const aiService = {
   deleteConversation: (id) =>
     api.delete(`/api/ai/conversations/${id}`).then((r) => r.data),
   voiceStatus: () => api.get('/api/voice/status').then((r) => r.data),
-  voiceConverse: (audioBlob, language, conversationId) => {
+  voiceConverse: (audioBlob, conversationId) => {
     const fd = new FormData();
-    fd.append('audio', audioBlob, 'recording.webm');
-    fd.append('language', language);
+    const mimeType = audioBlob.type || 'audio/webm';
+    const extension = mimeType.includes('mp4') ? 'm4a' : mimeType.includes('ogg') ? 'ogg' : 'webm';
+    fd.append('audio', audioBlob, `recording.${extension}`);
     if (conversationId) fd.append('conversation_id', conversationId);
     return api
-      .post('/api/voice/converse', fd, {
+      .post('/api/voice/external-chat', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
       })
       .then((r) => r.data);

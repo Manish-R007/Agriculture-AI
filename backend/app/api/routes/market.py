@@ -15,7 +15,11 @@ from app.services.market.market_data_service import (
     sync_agmarknet_from_datagov,
     import_agmarknet_csv_bytes,
 )
-from app.services.ml.price_predictor import analyze_crop_market_and_predict, rank_market_options
+from app.services.ml.price_predictor import (
+    analyze_crop_market_and_predict,
+    get_crop_price_reference,
+    rank_market_options,
+)
 
 router = APIRouter()
 
@@ -111,6 +115,22 @@ async def predict_crop_price(
         crop_name=crop_name,
         days_ahead=days_ahead,
         expected_price=expected_price,
+    )
+
+
+@router.get("/benchmark")
+async def get_listing_price_benchmark(
+    crop_name: str = Query(..., min_length=1),
+    expected_price: float = Query(..., gt=0),
+    state: Optional[str] = Query(None),
+    district: Optional[str] = Query(None),
+):
+    """Compare a listing's asking price with stored, location-scoped market prices."""
+    return await get_crop_price_reference(
+        crop_name=crop_name,
+        expected_price=expected_price,
+        state=state,
+        district=district,
     )
 
 

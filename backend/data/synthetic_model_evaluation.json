@@ -8,9 +8,9 @@
     "price": {
       "target": "price",
       "n_test_predictions": 3360,
-      "mae": 29.611,
-      "rmse": 38.589,
-      "smape_percent": 1.243,
+      "mae": 29.158,
+      "rmse": 37.91,
+      "smape_percent": 1.226,
       "last_value_baseline_mae": 34.592,
       "test_baseline_metrics": {
         "last observed": {
@@ -37,19 +37,19 @@
       },
       "forecast_windows": 480,
       "selected_methods": {
-        "7-observation mean": 214,
-        "Ridge Regression": 197,
-        "last observed": 62,
-        "7-day seasonal naive": 7
+        "7-observation mean": 318,
+        "last observed": 45,
+        "Ridge Regression": 114,
+        "7-day seasonal naive": 3
       },
       "training_test_split": "chronological 80/20 per crop-market, weekly 7-day forecast origins"
     },
     "demand": {
       "target": "demand",
       "n_test_predictions": 3360,
-      "mae": 16.811,
-      "rmse": 21.305,
-      "smape_percent": 8.032,
+      "mae": 16.53,
+      "rmse": 20.956,
+      "smape_percent": 7.891,
       "last_value_baseline_mae": 20.406,
       "test_baseline_metrics": {
         "last observed": {
@@ -76,19 +76,19 @@
       },
       "forecast_windows": 480,
       "selected_methods": {
-        "7-observation mean": 392,
-        "last observed": 59,
-        "7-day seasonal naive": 13,
-        "Ridge Regression": 16
+        "7-observation mean": 441,
+        "last observed": 34,
+        "7-day seasonal naive": 4,
+        "Ridge Regression": 1
       },
       "training_test_split": "chronological 80/20 per crop-market, weekly 7-day forecast origins"
     },
     "arrival": {
       "target": "arrival",
       "n_test_predictions": 3360,
-      "mae": 3.199,
-      "rmse": 4.052,
-      "smape_percent": 6.841,
+      "mae": 3.151,
+      "rmse": 3.981,
+      "smape_percent": 6.745,
       "last_value_baseline_mae": 4.152,
       "test_baseline_metrics": {
         "last observed": {
@@ -115,10 +115,10 @@
       },
       "forecast_windows": 480,
       "selected_methods": {
-        "7-observation mean": 425,
-        "Ridge Regression": 21,
-        "7-day seasonal naive": 5,
-        "last observed": 29
+        "7-observation mean": 461,
+        "7-day seasonal naive": 3,
+        "last observed": 15,
+        "Ridge Regression": 1
       },
       "training_test_split": "chronological 80/20 per crop-market, weekly 7-day forecast origins"
     }

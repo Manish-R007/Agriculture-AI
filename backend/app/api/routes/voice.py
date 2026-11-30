@@ -5,12 +5,17 @@ and ElevenLabs Agent signed URL generation without exposing API keys to the fron
 """
 
 import base64
+from datetime import datetime, timezone
 from typing import Optional
+import httpx
+from beanie import PydanticObjectId
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
+from app.core.config import settings
 from app.core.security import get_current_user
+from app.models.ai_conversation import AIConversation
 from app.models.user import User
 from app.services.ai.agent_service import run_agricultural_chat
 from app.services.voice.elevenlabs_service import (
@@ -116,6 +121,144 @@ async def voice_conversation_turn(
         "user_text": user_text,
         "assistant_text": ai_result["reply"],
         "language": lang,
+        "audio_base64": audio_base64,
+        "audio_mime_type": "audio/mpeg" if audio_base64 else None,
+        "tts_error": tts_error,
+    }
+
+
+async def _save_external_voice_turn(
+    user: User,
+    conversation_id: Optional[str],
+    user_text: str,
+    assistant_text: str,
+    reply_language: str,
+) -> AIConversation:
+    now = datetime.now(timezone.utc)
+    convo = None
+    if conversation_id:
+        try:
+            convo = await AIConversation.get(PydanticObjectId(conversation_id))
+        except Exception:
+            convo = None
+        if not convo or convo.user_id != str(user.id):
+            raise HTTPException(status_code=404, detail="Voice conversation not found.")
+
+    messages = [
+        {"role": "user", "content": user_text, "timestamp": now.isoformat()},
+        {"role": "assistant", "content": assistant_text, "timestamp": now.isoformat()},
+    ]
+    if convo is None:
+        convo = AIConversation(
+            user_id=str(user.id),
+            title=user_text[:60] or "Voice Chat",
+            messages=messages,
+            language=reply_language or "auto",
+            is_voice=True,
+            created_at=now,
+            updated_at=now,
+        )
+        await convo.insert()
+        return convo
+
+    convo.messages.extend(messages)
+    convo.language = reply_language or convo.language
+    convo.is_voice = True
+    convo.updated_at = now
+    await convo.save()
+    return convo
+
+
+@router.post("/external-chat")
+async def voice_chat_with_external_service(
+    audio: UploadFile = File(...),
+    conversation_id: Optional[str] = Form(None),
+    current_user: User = Depends(get_current_user),
+):
+    """Voice-only pipeline: ElevenLabs STT -> configured chat API -> ElevenLabs TTS."""
+    audio_bytes = await audio.read()
+    if not audio_bytes:
+        raise HTTPException(status_code=400, detail="Empty audio recording.")
+
+    content_type = audio.content_type or "audio/webm"
+    transcript = await transcribe_audio_scribe(
+        audio_bytes=audio_bytes,
+        filename=audio.filename or "recording.webm",
+        content_type=content_type,
+        language="auto",
+    )
+    user_text = transcript.get("text", "").strip()
+    if not user_text:
+        detected_language = transcript.get("language_code") or "not identified"
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                f"ElevenLabs Scribe ({settings.ELEVENLABS_STT_MODEL_ID}) received the "
+                f"{content_type} recording ({len(audio_bytes)} bytes) but returned no words "
+                f"and detected language {detected_language}. Check that the intended microphone "
+                "is active, then record a clear sentence for a few seconds and try again."
+            ),
+        )
+
+    try:
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            response = await client.post(
+                settings.VOICE_CHAT_API_URL,
+                json={"text": user_text, "language": "auto"},
+                headers={
+                    "Accept": "application/json",
+                    "ngrok-skip-browser-warning": "true",
+                },
+            )
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="The external voice-chat service timed out.")
+    except httpx.RequestError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Could not connect to the external voice-chat service: {exc}",
+        )
+
+    if response.status_code >= 400:
+        raise HTTPException(
+            status_code=502,
+            detail=f"External voice-chat service returned HTTP {response.status_code}: {response.text[:400]}",
+        )
+    try:
+        chat_result = response.json()
+    except ValueError:
+        raise HTTPException(status_code=502, detail="External voice-chat service returned invalid JSON.")
+    if not isinstance(chat_result, dict) or not isinstance(chat_result.get("reply"), str):
+        raise HTTPException(
+            status_code=502,
+            detail="External voice-chat response must contain a text 'reply' field.",
+        )
+
+    reply = chat_result["reply"].strip()
+    if not reply:
+        raise HTTPException(status_code=502, detail="External voice-chat service returned an empty reply.")
+    reply_language = str(chat_result.get("reply_language") or "auto")
+    convo = await _save_external_voice_turn(
+        user=current_user,
+        conversation_id=conversation_id,
+        user_text=user_text,
+        assistant_text=reply,
+        reply_language=reply_language,
+    )
+
+    audio_base64 = None
+    tts_error = None
+    try:
+        tts_bytes = await synthesize_speech_elevenlabs(reply, reply_language)
+        audio_base64 = base64.b64encode(tts_bytes).decode("ascii")
+    except HTTPException as exc:
+        tts_error = exc.detail
+
+    return {
+        **chat_result,
+        "conversation_id": str(convo.id),
+        "user_text": user_text,
+        "assistant_text": reply,
+        "transcription_language_code": transcript.get("language_code"),
         "audio_base64": audio_base64,
         "audio_mime_type": "audio/mpeg" if audio_base64 else None,
         "tts_error": tts_error,

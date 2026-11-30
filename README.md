@@ -21,8 +21,8 @@ AgriConnect AI connects farmers directly with buyers through a transparent, stoc
    - Automatic point awards on completed transactions, tier progression (`Bronze` -> `Silver` -> `Gold` -> `Platinum`), voucher redemption, and admin-configurable reward rules.
 6. **AI Agricultural Assistant (OpenRouter + LangChain)**:
    - Grounded in live MongoDB tools (queries actual listings, stored market prices, transactions, and reward points — never fabricates business data).
-7. **ElevenLabs Voice Assistant (Kannada & English)**:
-   - Uses **ElevenLabs Scribe** (`scribe_v1`) for Speech-to-Text (`eng` & `kan`), **ElevenLabs Multilingual TTS** (`eleven_multilingual_v2`), and optional **ElevenLabs Conversational AI Agent** signed URLs. Does **not** use Whisper or separate STT/TTS models.
+7. **ElevenLabs Voice Assistant**:
+   - Voice mode auto-transcribes captured microphone audio with ElevenLabs Scribe, sends `{"text": transcript, "language": "auto"}` to `VOICE_CHAT_API_URL`, then reads the returned `reply` with ElevenLabs Multilingual TTS. Typed messages continue to use the existing OpenRouter assistant.
 8. **Multilingual Interface (`en` / `kn`) & Dark Mode**:
    - Central JSON translation dictionaries (`frontend/src/i18n/locales/en.json`, `kn.json`) ready for adding further Indian languages.
 9. **Agricultural Equipment Marketplace**:
@@ -45,7 +45,7 @@ AgriConnect AI connects farmers directly with buyers through a transparent, stoc
 - **Database**: MongoDB (Local Windows Service — **no Docker**)
 - **Payments**: Razorpay Test Mode (`razorpay` Python SDK + Checkout.js)
 - **AI & ML**: OpenRouter + LangChain, Scikit-learn, Pandas, NumPy
-- **Voice**: ElevenLabs (Scribe STT + Multilingual TTS + ConvAI Signed URL)
+- **Voice**: ElevenLabs Scribe STT and Multilingual TTS; voice chat calls the configured `VOICE_CHAT_API_URL` (typed chat remains OpenRouter)
 
 ---
 

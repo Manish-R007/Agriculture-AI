@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { Gavel, Users, TrendingUp, Check, X } from 'lucide-react';
-import { bidService } from '../../services/marketplaceService';
+import { bidService, marketService } from '../../services/marketplaceService';
 import { useWebSocket } from '../../context/WebSocketContext';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -15,6 +15,54 @@ export default function LiveBiddingPanel({ product, onProductStatusChange }) {
   const [bidAmount, setBidAmount] = useState('');
   const [bidMessage, setBidMessage] = useState('');
   const [placing, setPlacing] = useState(false);
+  const [marketBenchmark, setMarketBenchmark] = useState(null);
+  const [benchmarkLoading, setBenchmarkLoading] = useState(false);
+
+  useEffect(() => {
+    const pricePerQuintalFactor = {
+      kg: 100,
+      quintal: 1,
+      ton: 0.1,
+    }[String(product.unit || '').toLowerCase()];
+
+    if (!pricePerQuintalFactor || !product.crop_name || !product.expected_price) {
+      setBenchmarkLoading(false);
+      setMarketBenchmark({
+        available: false,
+        reason: `A market reference cannot be compared with listing prices measured in ${product.unit || 'an unknown unit'}.`,
+      });
+      return undefined;
+    }
+
+    let cancelled = false;
+    setBenchmarkLoading(true);
+    setMarketBenchmark(null);
+    marketService
+      .benchmark(
+        product.crop_name,
+        Number(product.expected_price) * pricePerQuintalFactor,
+        product.state,
+        product.district
+      )
+      .then((data) => {
+        if (!cancelled) setMarketBenchmark(data);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setMarketBenchmark({
+            available: false,
+            reason: 'Could not load the market reference right now.',
+          });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setBenchmarkLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [product.crop_name, product.district, product.expected_price, product.state, product.unit]);
 
   const loadBids = useCallback(async () => {
     try {
@@ -152,6 +200,53 @@ export default function LiveBiddingPanel({ product, onProductStatusChange }) {
             {summary?.unique_buyers_count ?? 0}
           </span>
         </div>
+      </div>
+
+      <div className="rounded-xl border border-blue-100 dark:border-slate-700 bg-blue-50/70 dark:bg-slate-800/60 px-4 py-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-semibold text-slate-800 dark:text-slate-100">
+            Market price reference
+            {product.district || product.state
+              ? ` · ${[product.district, product.state].filter(Boolean).join(', ')}`
+              : ''}
+          </span>
+          {marketBenchmark?.expected_price_analysis?.available && (
+            <span
+              className={`rounded-full px-2.5 py-1 text-xs font-bold capitalize ${
+                marketBenchmark.expected_price_analysis.status === 'low'
+                  ? 'bg-amber-100 text-amber-800'
+                  : marketBenchmark.expected_price_analysis.status === 'high'
+                    ? 'bg-blue-100 text-blue-800'
+                    : 'bg-green-100 text-green-800'
+              }`}
+            >
+              Asking price: {marketBenchmark.expected_price_analysis.status}
+            </span>
+          )}
+        </div>
+        {benchmarkLoading ? (
+          <p className="mt-1 text-slate-600 dark:text-slate-300">Checking recent market prices…</p>
+        ) : marketBenchmark?.expected_price_analysis?.available ? (
+          <>
+            {(() => {
+              const factor = { kg: 100, quintal: 1, ton: 0.1 }[String(product.unit || '').toLowerCase()];
+              const band = marketBenchmark.expected_price_analysis.recent_reference_band;
+              return (
+                <p className="mt-1 text-slate-700 dark:text-slate-300">
+                  Recent reference band: ₹{(band.lower_25th_percentile / factor).toLocaleString(undefined, { maximumFractionDigits: 2 })}–₹{(band.upper_75th_percentile / factor).toLocaleString(undefined, { maximumFractionDigits: 2 })} per {product.unit}.
+                  {' '}Based on {marketBenchmark.expected_price_analysis.recent_observations} observations through {marketBenchmark.latest_record_date || 'the latest stored date'}.
+                </p>
+              );
+            })()}
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Source: {marketBenchmark.forecast_source || 'stored market records'} ({marketBenchmark.forecast_scope || marketBenchmark.location}). {marketBenchmark.expected_price_analysis.advice} Reference only; actual bids depend on quality, supply, and buyer demand.
+            </p>
+          </>
+        ) : (
+          <p className="mt-1 text-slate-600 dark:text-slate-300">
+            {marketBenchmark?.reason || 'No matching location-specific market history is available yet. Import or sync real market records to show a price reference.'}
+          </p>
+        )}
       </div>
 
       {/* Buyer Bid Form */}

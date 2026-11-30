@@ -38,8 +38,11 @@ class Settings(BaseSettings):
     ELEVENLABS_API_KEY: str = ""
     ELEVENLABS_VOICE_ID: str = ""
     ELEVENLABS_MODEL_ID: str = "eleven_multilingual_v2"
-    ELEVENLABS_STT_MODEL_ID: str = "scribe_v1"
+    ELEVENLABS_STT_MODEL_ID: str = "scribe_v2"
     ELEVENLABS_AGENT_ID: str = ""
+
+    # ----- External multilingual voice chatbot -----
+    VOICE_CHAT_API_URL: str = "https://able-napkin-book.ngrok-free.dev/chat"
 
     # ----- Market Data (data.gov.in / Agmarknet) -----
     DATA_GOV_API_KEY: str = ""

@@ -8,7 +8,7 @@ export default function VoiceAssistantPanel({
   conversationId,
   onConversationUpdate,
 }) {
-  const { language, changeLanguage, t } = useLanguage();
+  const { t } = useLanguage();
 
   const [statusInfo, setStatusInfo] = useState(null);
   const [recording, setRecording] = useState(false);
@@ -16,10 +16,15 @@ export default function VoiceAssistantPanel({
   const [speaking, setSpeaking] = useState(false);
   const [turns, setTurns] = useState([]);
   const [errorMsg, setErrorMsg] = useState('');
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [micLevel, setMicLevel] = useState(0);
 
   const mediaRecorderRef = useRef(null);
   const chunksRef = useRef([]);
   const audioRef = useRef(null);
+  const audioContextRef = useRef(null);
+  const monitorFrameRef = useRef(null);
+  const recordingStartedAtRef = useRef(0);
 
   useEffect(() => {
     aiService
@@ -27,6 +32,63 @@ export default function VoiceAssistantPanel({
       .then(setStatusInfo)
       .catch(() => setStatusInfo({ elevenlabs_configured: false }));
   }, []);
+
+  useEffect(() => {
+    if (!recording) return undefined;
+    const timer = window.setInterval(() => {
+      setRecordingSeconds(Math.floor((Date.now() - recordingStartedAtRef.current) / 1000));
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [recording]);
+
+  useEffect(() => () => {
+    if (monitorFrameRef.current != null) cancelAnimationFrame(monitorFrameRef.current);
+    if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+      audioContextRef.current.close();
+    }
+  }, []);
+
+  const monitorMicrophone = (stream) => {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    try {
+      const context = new AudioContextClass();
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 1024;
+      context.resume().catch(() => {});
+      context.createMediaStreamSource(stream).connect(analyser);
+      audioContextRef.current = context;
+      const samples = new Uint8Array(analyser.fftSize);
+      let lastUpdate = 0;
+      const sampleLevel = (timestamp) => {
+        if (timestamp - lastUpdate >= 100) {
+          analyser.getByteTimeDomainData(samples);
+          let sumSquares = 0;
+          for (const sample of samples) {
+            const normalized = (sample - 128) / 128;
+            sumSquares += normalized * normalized;
+          }
+          const rms = Math.sqrt(sumSquares / samples.length);
+          setMicLevel(Math.min(100, Math.round(rms * 600)));
+          lastUpdate = timestamp;
+        }
+        monitorFrameRef.current = requestAnimationFrame(sampleLevel);
+      };
+      monitorFrameRef.current = requestAnimationFrame(sampleLevel);
+    } catch {
+      // Recording can continue if the browser does not support the level meter.
+    }
+  };
+
+  const stopMicrophoneMonitor = () => {
+    if (monitorFrameRef.current != null) cancelAnimationFrame(monitorFrameRef.current);
+    monitorFrameRef.current = null;
+    if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+      audioContextRef.current.close();
+    }
+    audioContextRef.current = null;
+    setMicLevel(0);
+  };
 
   const stopPlayback = () => {
     if (audioRef.current) {
@@ -45,9 +107,18 @@ export default function VoiceAssistantPanel({
     }
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          autoGainControl: true,
+          echoCancellation: true,
+          noiseSuppression: true,
+        },
+      });
       const recorder = new MediaRecorder(stream);
       chunksRef.current = [];
+      setRecordingSeconds(0);
+      recordingStartedAtRef.current = Date.now();
+      monitorMicrophone(stream);
 
       recorder.ondataavailable = (e) => {
         if (e.data.size > 0) chunksRef.current.push(e.data);
@@ -55,16 +126,20 @@ export default function VoiceAssistantPanel({
 
       recorder.onstop = async () => {
         stream.getTracks().forEach((tr) => tr.stop());
-        const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
-        if (blob.size < 200) {
-          setErrorMsg('Recording was too short. Please speak clearly.');
+        setRecordingSeconds(Math.ceil((Date.now() - recordingStartedAtRef.current) / 1000));
+        stopMicrophoneMonitor();
+        const blob = new Blob(chunksRef.current, {
+          type: recorder.mimeType || chunksRef.current[0]?.type || 'audio/webm',
+        });
+        if (blob.size < 1000) {
+          setErrorMsg(`Only ${blob.size} bytes were captured. The microphone may be silent or the recording too short. Check the input level and try again.`);
           return;
         }
         await sendVoiceTurn(blob);
       };
 
       mediaRecorderRef.current = recorder;
-      recorder.start();
+      recorder.start(1000); // Capture audio in short chunks, then transcribe the combined recording.
       setRecording(true);
     } catch {
       setErrorMsg('Microphone permission denied or no microphone detected.');
@@ -83,7 +158,7 @@ export default function VoiceAssistantPanel({
     setProcessing(true);
     setErrorMsg('');
     try {
-      const res = await aiService.voiceConverse(audioBlob, language, conversationId);
+      const res = await aiService.voiceConverse(audioBlob, conversationId);
       setTurns((prev) => [
         ...prev,
         { role: 'user', text: res.user_text },
@@ -117,31 +192,15 @@ export default function VoiceAssistantPanel({
       <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-agri-50 dark:bg-slate-800 border border-agri-200 dark:border-slate-700">
         <div className="text-xs space-y-0.5">
           <div className="font-bold text-slate-900 dark:text-white">
-            ElevenLabs Voice Engine (Scribe STT + Multilingual TTS)
+            Voice Chat (ElevenLabs Scribe to External Chat API to ElevenLabs TTS)
           </div>
           <div className="text-slate-500">
-            Status:{' '}
-            {statusInfo?.elevenlabs_configured ? (
-              <span className="text-green-700 font-semibold">Ready</span>
-            ) : (
-              <span className="text-amber-600 font-semibold">
-                API Key / Voice ID not set in backend/.env
-              </span>
-            )}
+            Services: ElevenLabs Scribe ({statusInfo?.stt_model || 'loading'}) {statusInfo?.elevenlabs_configured ? 'ready' : 'not configured'}
+            {' | '}voice {statusInfo?.voice_id_configured ? 'ready' : 'not configured'}
+            {' | '}chat API {statusInfo?.external_chat_configured ? 'ready' : 'not configured'}
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <label className="text-xs font-semibold">Voice Language:</label>
-          <select
-            value={language}
-            onChange={(e) => changeLanguage(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-semibold"
-          >
-            <option value="en">English (eng)</option>
-            <option value="kn">ಕನ್ನಡ Kannada (kan)</option>
-          </select>
-        </div>
       </div>
 
       {errorMsg && (
@@ -150,6 +209,8 @@ export default function VoiceAssistantPanel({
           <span>{errorMsg}</span>
         </div>
       )}
+
+      <p className="text-xs text-slate-500">Speech language is auto-detected. The chat service chooses the reply language, and ElevenLabs reads its reply aloud.</p>
 
       {/* Microphone Control */}
       <div className="flex flex-col items-center justify-center py-6 gap-4 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-200 dark:border-slate-800">
@@ -174,11 +235,34 @@ export default function VoiceAssistantPanel({
 
         <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">
           {processing
-            ? 'Transcribing with ElevenLabs Scribe & thinking...'
+            ? 'Transcribing with ElevenLabs, contacting the chat service, and preparing speech...'
             : recording
             ? `${t('ai.stop_recording')} (Recording...)`
             : t('ai.start_recording')}
         </div>
+
+        {recording && (
+          <div className="w-full max-w-sm px-4 text-center space-y-1.5">
+            <div className="flex items-center justify-between text-xs text-slate-500">
+              <span>Recording: {recordingSeconds}s</span>
+              <span>{micLevel < 2 ? 'No mic signal detected' : 'Microphone is picking up sound'}</span>
+            </div>
+            <div
+              role="meter"
+              aria-label="Microphone input level"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={micLevel}
+              className="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"
+            >
+              <div
+                className={`h-full transition-[width] duration-100 ${micLevel < 2 ? 'bg-red-500' : 'bg-green-500'}`}
+                style={{ width: `${micLevel}%` }}
+              />
+            </div>
+            {micLevel < 2 && <p className="text-[11px] text-amber-700">Check your selected microphone and browser permission.</p>}
+          </div>
+        )}
 
         {speaking && (
           <button

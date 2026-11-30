@@ -88,21 +88,21 @@ export default function AIAssistantPage() {
               <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
                 {t('ai.title')}
               </h1>
-              <p className="text-xs text-slate-500">
-                Powered by OpenRouter + LangChain Tools & ElevenLabs Voice (EN / ಕನ್ನಡ)
-              </p>
+              <p className="text-xs text-slate-500">Typed chat uses OpenRouter; voice chat uses ElevenLabs and the configured chat API.</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <select
-              value={language}
-              onChange={(e) => changeLanguage(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold"
-            >
-              <option value="en">English</option>
-              <option value="kn">ಕನ್ನಡ (Kannada)</option>
-            </select>
+            {mode === 'text' && (
+              <select
+                value={language}
+                onChange={(e) => changeLanguage(e.target.value)}
+                className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold"
+              >
+                <option value="en">English</option>
+                <option value="kn">Kannada</option>
+              </select>
+            )}
             <button
               onClick={() => setMode('text')}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 ${
@@ -177,6 +177,7 @@ export default function AIAssistantPage() {
                 onConversationUpdate={(id) => {
                   setActiveId(id);
                   loadConversations();
+                  openConversation(id);
                 }}
               />
             ) : (
