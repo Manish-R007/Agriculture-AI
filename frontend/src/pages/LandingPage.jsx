@@ -22,8 +22,8 @@ const FEATURES = [
   },
   {
     icon: Mic,
-    title: 'ElevenLabs Voice Assistant',
-    desc: 'Speak naturally in Kannada or English to get cultivation advice, market insights, and platform help.',
+    title: 'Browser Voice Assistant',
+    desc: 'Speak naturally in Kannada or English; your browser transcribes your speech and reads the assistant reply aloud.',
   },
   {
     icon: TrendingUp,

@@ -1,8 +1,4 @@
-"""
-AgriConnect AI - ElevenLabs Voice Assistant Routes
-Provides Scribe STT, Multilingual TTS, combined low-latency voice conversation turns,
-and ElevenLabs Agent signed URL generation without exposing API keys to the frontend.
-"""
+"""Deepgram voice-chat routes plus retained legacy ElevenLabs voice clients."""
 
 import base64
 from datetime import datetime, timezone
@@ -18,6 +14,12 @@ from app.core.security import get_current_user
 from app.models.ai_conversation import AIConversation
 from app.models.user import User
 from app.services.ai.agent_service import run_agricultural_chat
+from app.services.voice.deepgram_service import (
+    normalize_language_code,
+    resolve_tts_language,
+    transcribe_audio_deepgram,
+    synthesize_speech_deepgram,
+)
 from app.services.voice.elevenlabs_service import (
     get_voice_config_status,
     transcribe_audio_scribe,
@@ -31,6 +33,66 @@ router = APIRouter()
 class SynthesizeRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=2500)
     language: str = Field(default="en", pattern="^(en|kn)$")
+
+
+EXTERNAL_CHAT_LANGUAGES = {
+    "en": "english",
+    "hi": "hindi",
+    "bn": "bengali",
+    "kn": "kannada",
+    "mr": "marathi",
+    "ta": "tamil",
+    "te": "telugu",
+    "ml": "malayalam",
+}
+
+
+def _external_chat_language(language: Optional[str]) -> str:
+    """The configured chat service expects language names, not language codes."""
+    code = normalize_language_code(language)
+    if not code:
+        return "auto"
+    return EXTERNAL_CHAT_LANGUAGES.get(code, "auto")
+
+
+async def _request_external_chat(text: str, language: str = "auto") -> dict:
+    try:
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            response = await client.post(
+                settings.VOICE_CHAT_API_URL,
+                json={"text": text, "language": language},
+                headers={
+                    "Accept": "application/json",
+                    "ngrok-skip-browser-warning": "true",
+                },
+            )
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="The external voice-chat service timed out.")
+    except httpx.RequestError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Could not connect to the external voice-chat service: {exc}",
+        )
+
+    if response.status_code >= 400:
+        raise HTTPException(
+            status_code=502,
+            detail=f"External voice-chat service returned HTTP {response.status_code}: {response.text[:400]}",
+        )
+    try:
+        chat_result = response.json()
+    except ValueError:
+        raise HTTPException(status_code=502, detail="External voice-chat service returned invalid JSON.")
+    if isinstance(chat_result, dict) and isinstance(chat_result.get("error"), str) and not isinstance(chat_result.get("reply"), str):
+        raise HTTPException(status_code=502, detail=chat_result["error"])
+    if not isinstance(chat_result, dict) or not isinstance(chat_result.get("reply"), str):
+        raise HTTPException(
+            status_code=502,
+            detail="External voice-chat response must contain a text 'reply' field.",
+        )
+    if not chat_result["reply"].strip():
+        raise HTTPException(status_code=502, detail="External voice-chat service returned an empty reply.")
+    return chat_result
 
 
 @router.get("/status")
@@ -169,6 +231,65 @@ async def _save_external_voice_turn(
     return convo
 
 
+@router.post("/browser-chat")
+async def browser_voice_chat(
+    audio: UploadFile = File(...),
+    conversation_id: Optional[str] = Form(None),
+    language_hint: str = Form("en"),
+    current_user: User = Depends(get_current_user),
+):
+    """Deepgram STT -> configured external chat API -> Deepgram TTS."""
+    audio_bytes = await audio.read()
+    selected_language = normalize_language_code(language_hint) or "en"
+    transcript = await transcribe_audio_deepgram(
+        audio_bytes=audio_bytes,
+        content_type=audio.content_type or "application/octet-stream",
+        language_hint=selected_language,
+    )
+    user_text = transcript["text"].strip()
+    if not user_text:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                f"Deepgram received the {audio.content_type or 'audio'} recording "
+                f"({len(audio_bytes)} bytes) but returned no transcript. "
+                "Record a clear phrase for a few seconds and try again."
+            ),
+        )
+    chat_result = await _request_external_chat(user_text, _external_chat_language(selected_language))
+    reply = chat_result["reply"].strip()
+    reply_language = str(chat_result.get("reply_language") or "auto")
+    convo = await _save_external_voice_turn(
+        user=current_user,
+        conversation_id=conversation_id,
+        user_text=user_text,
+        assistant_text=reply,
+        reply_language=reply_language,
+    )
+    audio_base64 = None
+    tts_error = None
+    try:
+        tts_language = resolve_tts_language(
+            reply_language,
+            transcript.get("language"),
+            selected_language,
+        )
+        tts_bytes = await synthesize_speech_deepgram(reply, tts_language)
+        audio_base64 = base64.b64encode(tts_bytes).decode("ascii")
+    except HTTPException as exc:
+        tts_error = exc.detail
+    return {
+        **chat_result,
+        "conversation_id": str(convo.id),
+        "user_text": user_text,
+        "assistant_text": reply,
+        "transcription_language_code": transcript.get("language"),
+        "audio_base64": audio_base64,
+        "audio_mime_type": "audio/mpeg" if audio_base64 else None,
+        "tts_error": tts_error,
+    }
+
+
 @router.post("/external-chat")
 async def voice_chat_with_external_service(
     audio: UploadFile = File(...),
@@ -200,38 +321,7 @@ async def voice_chat_with_external_service(
             ),
         )
 
-    try:
-        async with httpx.AsyncClient(timeout=60.0) as client:
-            response = await client.post(
-                settings.VOICE_CHAT_API_URL,
-                json={"text": user_text, "language": "auto"},
-                headers={
-                    "Accept": "application/json",
-                    "ngrok-skip-browser-warning": "true",
-                },
-            )
-    except httpx.TimeoutException:
-        raise HTTPException(status_code=504, detail="The external voice-chat service timed out.")
-    except httpx.RequestError as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=f"Could not connect to the external voice-chat service: {exc}",
-        )
-
-    if response.status_code >= 400:
-        raise HTTPException(
-            status_code=502,
-            detail=f"External voice-chat service returned HTTP {response.status_code}: {response.text[:400]}",
-        )
-    try:
-        chat_result = response.json()
-    except ValueError:
-        raise HTTPException(status_code=502, detail="External voice-chat service returned invalid JSON.")
-    if not isinstance(chat_result, dict) or not isinstance(chat_result.get("reply"), str):
-        raise HTTPException(
-            status_code=502,
-            detail="External voice-chat response must contain a text 'reply' field.",
-        )
+    chat_result = await _request_external_chat(user_text, "auto")
 
     reply = chat_result["reply"].strip()
     if not reply:

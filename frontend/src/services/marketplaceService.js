@@ -108,25 +108,15 @@ export const aiService = {
     api.get(`/api/ai/conversations/${id}`).then((r) => r.data),
   deleteConversation: (id) =>
     api.delete(`/api/ai/conversations/${id}`).then((r) => r.data),
-  voiceStatus: () => api.get('/api/voice/status').then((r) => r.data),
-  voiceConverse: (audioBlob, conversationId) => {
+  deepgramVoiceChat: (audioBlob, conversationId, language = 'en') => {
     const fd = new FormData();
     const mimeType = audioBlob.type || 'audio/webm';
     const extension = mimeType.includes('mp4') ? 'm4a' : mimeType.includes('ogg') ? 'ogg' : 'webm';
     fd.append('audio', audioBlob, `recording.${extension}`);
     if (conversationId) fd.append('conversation_id', conversationId);
+    fd.append('language_hint', language);
     return api
-      .post('/api/voice/external-chat', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      })
-      .then((r) => r.data);
-  },
-  voiceTranscribe: (audioBlob, language) => {
-    const fd = new FormData();
-    fd.append('audio', audioBlob, 'recording.webm');
-    fd.append('language', language);
-    return api
-      .post('/api/voice/transcribe', fd, {
+      .post('/api/voice/browser-chat', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
       })
       .then((r) => r.data);
