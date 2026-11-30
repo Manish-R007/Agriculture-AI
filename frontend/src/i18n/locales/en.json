@@ -1,0 +1,82 @@
+{
+  "app_name": "AgriConnect AI",
+  "tagline": "Direct Farm-to-Market",
+  "nav": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "marketplace": "Marketplace",
+    "equipment": "Equipment",
+    "market_intel": "Market Intelligence",
+    "ai_assistant": "AI & Voice Assistant",
+    "wallet": "Prepaid Wallet",
+    "transactions": "Transactions",
+    "rewards": "Reward Points",
+    "chat": "Messages",
+    "profile": "Profile",
+    "admin": "Admin Panel",
+    "sign_in": "Sign In",
+    "register_free": "Register Free",
+    "logout": "Logout"
+  },
+  "hero": {
+    "badge": "100% Free Registration for Farmers",
+    "title": "Connect Farmers Directly to Markets with Real-Time Bidding & AI",
+    "subtitle": "AgriConnect AI eliminates unnecessary middlemen. List crops in minutes, receive competitive live bids, converse in Kannada or English using voice AI, and settle transactions securely.",
+    "cta_farmer": "Register as Farmer (Free)",
+    "cta_buyer": "Join as Buyer",
+    "cta_dashboard": "Go to Your Dashboard"
+  },
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "submit": "Submit",
+    "search": "Search",
+    "filter": "Filter",
+    "no_data": "No records found yet.",
+    "status": "Status",
+    "actions": "Actions",
+    "amount": "Amount",
+    "date": "Date",
+    "back": "Back",
+    "dark_mode": "Dark Mode",
+    "light_mode": "Light Mode"
+  },
+  "farmer": {
+    "title": "Farmer Dashboard",
+    "create_listing": "Add Crop Listing",
+    "my_listings": "My Crop Listings",
+    "incoming_bids": "Live Incoming Bids",
+    "accept_bid": "Accept Bid",
+    "reject_bid": "Reject",
+    "no_listings": "You haven't listed any crops yet. Click 'Add Crop Listing' to get started.",
+    "no_bids": "No bids received yet."
+  },
+  "buyer": {
+    "title": "Buyer Dashboard",
+    "my_bids": "My Active & Past Bids",
+    "pay_razorpay": "Pay with Razorpay",
+    "pay_wallet": "Pay from Wallet",
+    "browse_crops": "Browse Marketplace",
+    "no_bids": "You haven't placed any bids yet. Explore the marketplace to bid on fresh crops."
+  },
+  "bidding": {
+    "live_room": "Live Bidding Room",
+    "highest_bid": "Current Highest Bid",
+    "expected_price": "Minimum Expected Price",
+    "participating_buyers": "Participating Buyers",
+    "place_bid": "Place Live Bid",
+    "increase_bid": "Increase Bid",
+    "bid_history": "Bidding History",
+    "bidding_closed": "Bidding Closed"
+  },
+  "ai": {
+    "title": "AI Agricultural & Voice Assistant",
+    "text_mode": "Text Chat",
+    "voice_mode": "ElevenLabs Voice",
+    "ask_placeholder": "Ask about crops, fertilizers, pests, or live market prices...",
+    "start_recording": "Hold or Click to Speak",
+    "stop_recording": "Stop & Send"
+  }
+}
