@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from typing import Optional
 import httpx
 from fastapi import HTTPException, status
+from pymongo import UpdateOne
 
 from app.core.config import settings
 from app.models.market_price import MarketPrice
@@ -145,6 +146,16 @@ async def import_agmarknet_csv_bytes(csv_bytes: bytes, source_label: str = "Agma
     skipped = 0
     synthetic_rows = 0
     collection = MarketPrice.get_motor_collection()
+    bulk_ops = []
+
+    async def _flush_bulk():
+        nonlocal inserted, updated
+        if not bulk_ops:
+            return
+        res = await collection.bulk_write(bulk_ops, ordered=False)
+        inserted += res.upserted_count
+        updated += res.matched_count
+        bulk_ops.clear()
 
     def normalized_row(raw_row):
         return {
@@ -191,6 +202,7 @@ async def import_agmarknet_csv_bytes(csv_bytes: bytes, source_label: str = "Agma
         msp_raw = next((value for key, value in row.items() if "msp" in key and value), None)
         arrival_raw = first_value(
             row,
+            "arrival qty tonnes",
             "arrival qty",
             "arrival quantity",
             "national arrival qty mt",
@@ -246,24 +258,36 @@ async def import_agmarknet_csv_bytes(csv_bytes: bytes, source_label: str = "Agma
         unit_raw = row.get("unit") or "quintal"
         unit = "quintal" if "quintal" in unit_raw.lower() else unit_raw
         commodity_group = first_value(row, "commodity group")
+        variety = first_value(row, "variety")
+        grade = first_value(row, "grade")
+        market_lat = _parse_float(first_value(row, "market lat", "latitude", "lat"))
+        market_lon = _parse_float(first_value(row, "market lon", "longitude", "lon", "lng"))
+        rainfall_mm = _parse_float(first_value(row, "rainfall mm", "rainfall"))
         if not modal_p and min_p is not None and max_p is not None:
             modal_p = (min_p + max_p) / 2
         row_origin = (row.get("data origin") or "").lower()
+        is_synth_flag = (row.get("is synthetic") or "").lower() in ("true", "1", "yes")
+        is_synthetic_row = ("synthetic_demo" in row_origin) or is_synth_flag
         row_source = (
             "Synthetic demo data (not real market data)"
-            if "synthetic_demo" in row_origin
+            if is_synthetic_row
             else source_label
         )
-        if "synthetic_demo" in row_origin:
+        if is_synthetic_row:
             synthetic_rows += 1
         document = {
             "crop_name": crop,
             "commodity_group": commodity_group,
+            "variety": variety,
+            "grade": grade,
             "market_name": market_name,
             "district": district,
             # A blank location in the supplied commodity series means unknown,
             # not the old schema's default state of Karnataka.
             "state": state,
+            "market_lat": market_lat,
+            "market_lon": market_lon,
+            "rainfall_mm": rainfall_mm,
             "min_price": min_p,
             "max_price": max_p,
             "modal_price": modal_p,
@@ -285,15 +309,11 @@ async def import_agmarknet_csv_bytes(csv_bytes: bytes, source_label: str = "Agma
             "district": district,
             "state": state,
         }
-        result = await collection.update_one(
-            selector,
-            {"$set": document},
-            upsert=True,
-        )
-        if result.upserted_id is not None:
-            inserted += 1
-        else:
-            updated += 1
+        bulk_ops.append(UpdateOne(selector, {"$set": document}, upsert=True))
+        if len(bulk_ops) >= 1000:
+            await _flush_bulk()
+
+    await _flush_bulk()
 
     if inserted == 0:
         if updated == 0:

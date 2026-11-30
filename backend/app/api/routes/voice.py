@@ -15,6 +15,7 @@ from app.models.ai_conversation import AIConversation
 from app.models.user import User
 from app.services.ai.agent_service import run_agricultural_chat
 from app.services.voice.deepgram_service import (
+    detect_script_language,
     normalize_language_code,
     resolve_tts_language,
     transcribe_audio_deepgram,
@@ -280,10 +281,10 @@ async def _save_external_voice_turn(
 async def browser_voice_chat(
     audio: UploadFile = File(...),
     conversation_id: Optional[str] = Form(None),
-    language_hint: str = Form("en"),
+    language_hint: str = Form("auto"),
     current_user: User = Depends(get_current_user),
 ):
-    """Deepgram STT -> configured external chat API -> Deepgram TTS."""
+    """Deepgram STT -> LangChain OpenRouter Agricultural AI -> Deepgram TTS."""
     audio_bytes = await audio.read()
     # An empty/auto hint lets Nova-3 detect the language from each recording.
     selected_language = normalize_language_code(language_hint)
@@ -302,36 +303,45 @@ async def browser_voice_chat(
                 "Record a clear phrase for a few seconds and try again."
             ),
         )
-    spoken_language = normalize_language_code(transcript.get("language")) or selected_language
-    chat_result = await _request_external_chat(user_text, _external_chat_language(spoken_language))
-    reply = chat_result["reply"].strip()
-    # The speaker's detected language is authoritative for both the response and TTS.
-    reply_language = spoken_language or str(chat_result.get("reply_language") or "auto")
-    convo = await _save_external_voice_turn(
+
+    stt_language = normalize_language_code(transcript.get("language"))
+    script_language = detect_script_language(user_text)
+    if script_language and (not stt_language or stt_language == "en"):
+        spoken_language = script_language
+    else:
+        spoken_language = stt_language or selected_language
+
+    target_language = spoken_language or "auto"
+    ai_result = await run_agricultural_chat(
         user=current_user,
+        message=user_text,
+        language=target_language,
         conversation_id=conversation_id,
-        user_text=user_text,
-        assistant_text=reply,
-        reply_language=reply_language,
+        is_voice=True,
     )
+    reply = ai_result["reply"].strip()
+    tts_language = resolve_tts_language(
+        spoken_language,
+        detect_script_language(reply),
+        selected_language,
+    )
+
     audio_base64 = None
     tts_error = None
     try:
-        tts_language = resolve_tts_language(
-            transcript.get("language"),
-            selected_language,
-            reply_language,
-        )
         tts_bytes = await synthesize_speech_deepgram(reply, tts_language)
         audio_base64 = base64.b64encode(tts_bytes).decode("ascii")
     except HTTPException as exc:
         tts_error = exc.detail
     return {
-        **chat_result,
-        "conversation_id": str(convo.id),
+        "conversation_id": ai_result["conversation_id"],
         "user_text": user_text,
         "assistant_text": reply,
+        "language": tts_language,
+        "reply_language": tts_language,
         "transcription_language_code": transcript.get("language"),
+        "model": ai_result.get("model"),
+        "messages": ai_result.get("messages", []),
         "audio_base64": audio_base64,
         "audio_mime_type": "audio/mpeg" if audio_base64 else None,
         "tts_error": tts_error,

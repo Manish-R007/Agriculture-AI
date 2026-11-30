@@ -113,6 +113,35 @@ def listen_query(language_hint: Optional[str]) -> dict:
     return params
 
 
+def detect_script_language(text: Optional[str]) -> Optional[str]:
+    """Infer an Indic/script language code from Unicode characters when STT omits it."""
+    if not text:
+        return None
+    for ch in text:
+        code_point = ord(ch)
+        if 0x0C80 <= code_point <= 0x0CFF:
+            return "kn"
+        if 0x0900 <= code_point <= 0x097F:
+            return "hi"
+        if 0x0B80 <= code_point <= 0x0BFF:
+            return "ta"
+        if 0x0C00 <= code_point <= 0x0C7F:
+            return "te"
+        if 0x0980 <= code_point <= 0x09FF:
+            return "bn"
+        if 0x0A80 <= code_point <= 0x0AFF:
+            return "gu"
+        if 0x0D00 <= code_point <= 0x0D7F:
+            return "ml"
+        if 0x0A00 <= code_point <= 0x0A7F:
+            return "pa"
+        if 0x0B00 <= code_point <= 0x0B7F:
+            return "or"
+        if 0x0600 <= code_point <= 0x06FF:
+            return "ur"
+    return None
+
+
 def resolve_tts_language(
     reply_language: Optional[str],
     detected_language: Optional[str],

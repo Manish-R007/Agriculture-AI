@@ -40,6 +40,10 @@ export const paymentService = {
     api.post(`/api/wallet/pay-transaction/${txId}`).then((r) => r.data),
   listTransactions: () => api.get('/api/transactions/').then((r) => r.data),
   getTransaction: (id) => api.get(`/api/transactions/${id}`).then((r) => r.data),
+  downloadInvoice: (id) =>
+    api.get(`/api/transactions/${id}/invoice`, { responseType: 'blob' }).then((r) => r.data),
+  downloadReport: (params) =>
+    api.get('/api/transactions/report', { params, responseType: 'blob' }).then((r) => r.data),
 };
 
 export const rewardService = {

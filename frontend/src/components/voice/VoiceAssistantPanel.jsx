@@ -1,15 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { AlertCircle, Loader2, Mic, Square, Volume2, VolumeX } from 'lucide-react';
+import { AlertCircle, Loader2, Mic, Square, VolumeX } from 'lucide-react';
 import { aiService } from '../../services/marketplaceService';
 import { useLanguage } from '../../context/LanguageContext';
 
-export default function VoiceAssistantPanel({ conversationId, onConversationUpdate }) {
+export default function VoiceAssistantPanel({
+  conversationId,
+  languageHint = 'auto',
+  disabled = false,
+  onVoiceTurn,
+  children,
+}) {
   const { t } = useLanguage();
   const [recording, setRecording] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const [turns, setTurns] = useState([]);
   const [errorMsg, setErrorMsg] = useState('');
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [micLevel, setMicLevel] = useState(0);
@@ -45,6 +50,17 @@ export default function VoiceAssistantPanel({ conversationId, onConversationUpda
       audioRef.current.currentTime = 0;
     }
     setSpeaking(false);
+  };
+
+  const playBase64Audio = (audioBase64, mimeType = 'audio/mpeg') => {
+    if (!audioBase64) return;
+    stopPlayback();
+    const audio = new Audio(`data:${mimeType};base64,${audioBase64}`);
+    audioRef.current = audio;
+    audio.onplay = () => setSpeaking(true);
+    audio.onended = () => setSpeaking(false);
+    audio.onerror = () => setSpeaking(false);
+    audio.play().catch(() => setSpeaking(false));
   };
 
   const stopMicrophoneMonitor = () => {
@@ -93,21 +109,15 @@ export default function VoiceAssistantPanel({ conversationId, onConversationUpda
     setProcessing(true);
     setErrorMsg('');
     try {
-      const response = await aiService.deepgramVoiceChat(audioBlob, conversationId, 'auto');
-      setTurns((previous) => [
-        ...previous,
-        { role: 'user', text: response.user_text },
-        { role: 'assistant', text: response.assistant_text },
-      ]);
-      onConversationUpdate?.(response.conversation_id);
+      const response = await aiService.deepgramVoiceChat(
+        audioBlob,
+        conversationId,
+        languageHint || 'auto'
+      );
+      onVoiceTurn?.(response);
 
       if (response.audio_base64) {
-        const audio = new Audio(`data:${response.audio_mime_type || 'audio/mpeg'};base64,${response.audio_base64}`);
-        audioRef.current = audio;
-        audio.onplay = () => setSpeaking(true);
-        audio.onended = () => setSpeaking(false);
-        audio.onerror = () => setSpeaking(false);
-        audio.play().catch(() => setSpeaking(false));
+        playBase64Audio(response.audio_base64, response.audio_mime_type || 'audio/mpeg');
       } else if (response.tts_error) {
         toast.error(`Reply received, but speech playback failed: ${response.tts_error}`);
       }
@@ -186,83 +196,86 @@ export default function VoiceAssistantPanel({ conversationId, onConversationUpda
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-agri-50 dark:bg-slate-800 border border-agri-200 dark:border-slate-700">
-        <div className="text-xs space-y-0.5">
-          <div className="font-bold text-slate-900 dark:text-white">
-            Voice chat with Deepgram
-          </div>
-          <div className="text-slate-500">
-            Deepgram detects the language you speak and reads the reply aloud in that language.
-          </div>
-        </div>
-      </div>
-
+    <div className="space-y-2">
       {errorMsg && (
-        <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 text-red-700 dark:text-red-300 text-xs flex items-start gap-2">
+        <div className="p-2.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 text-red-700 dark:text-red-300 text-xs flex items-start gap-2">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{errorMsg}</span>
         </div>
       )}
 
-      <p className="text-xs text-slate-500">
-        Speak naturally in any language supported by speech recognition. The assistant uses the detected language for its text reply and voice. Spoken audio depends on Deepgram having a voice for that language.
-      </p>
-
-      <div className="flex flex-col items-center justify-center py-6 gap-4 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-200 dark:border-slate-800">
-        <button
-          type="button"
-          disabled={processing}
-          onClick={recording ? stopRecording : startRecording}
-          className={`w-20 h-20 rounded-full flex items-center justify-center text-white shadow-xl transition transform hover:scale-105 ${recording ? 'bg-red-600 animate-pulse' : 'agri-gradient'} disabled:opacity-50`}
-          aria-label={recording ? 'Stop recording' : 'Start recording'}
-        >
-          {processing ? <Loader2 className="w-8 h-8 animate-spin" /> : recording ? <Square className="w-8 h-8" /> : <Mic className="w-8 h-8" />}
-        </button>
-
-        <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-          {processing ? 'Transcribing with Deepgram and preparing the reply…' : recording ? `${t('ai.stop_recording')} (${recordingSeconds}s)` : t('ai.start_recording')}
-        </div>
-
-        {recording && (
-          <div className="w-full max-w-sm px-4 text-center space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-slate-500">
-              <span>Input level</span>
-              <span>{micLevel < 3 ? 'No mic signal detected' : 'Microphone is picking up sound'}</span>
-            </div>
-            <div role="meter" aria-label="Microphone input level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={micLevel} className="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-              <div className={`h-full transition-[width] duration-100 ${micLevel < 3 ? 'bg-amber-500' : 'bg-green-500'}`} style={{ width: `${micLevel}%` }} />
-            </div>
-          </div>
-        )}
-
-        {speaking && (
-          <button
-            type="button"
-            onClick={stopPlayback}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold hover:bg-amber-200"
-          >
-            <VolumeX className="w-4 h-4" /> Stop / Interrupt Audio
-          </button>
-        )}
-      </div>
-
-      {turns.length > 0 && (
-        <div className="space-y-3 max-h-72 overflow-y-auto">
-          {turns.map((turn, index) => (
-            <div
-              key={`${index}-${turn.role}`}
-              className={`p-3.5 rounded-xl text-sm ${turn.role === 'user' ? 'bg-agri-600 text-white ml-8' : 'bg-slate-100 dark:bg-slate-800 mr-8'}`}
-            >
-              <div className="text-[10px] uppercase opacity-75 mb-1 flex items-center gap-1">
-                {turn.role === 'user' ? 'You (transcribed speech)' : 'AgriConnect Voice AI'}
-                {turn.role === 'assistant' && <Volume2 className="w-3 h-3" />}
+      {(recording || processing || speaking) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-agri-50 dark:bg-slate-800 border border-agri-200 dark:border-slate-700 text-xs">
+          {recording ? (
+            <div className="flex items-center gap-3 flex-1 min-w-[200px]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-red-600 dark:text-red-400">
+                <span className="w-2 h-2 rounded-full bg-red-600 animate-ping" />
+                {t('ai.stop_recording')} ({recordingSeconds}s)
+              </span>
+              <div
+                role="meter"
+                aria-label="Microphone input level"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={micLevel}
+                className="flex-1 max-w-xs h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"
+              >
+                <div
+                  className={`h-full transition-[width] duration-100 ${micLevel < 3 ? 'bg-amber-500' : 'bg-green-500'}`}
+                  style={{ width: `${micLevel}%` }}
+                />
               </div>
-              <p className="whitespace-pre-wrap">{turn.text}</p>
+              <span className="text-slate-500 hidden sm:inline">
+                {micLevel < 3 ? 'No mic signal' : 'Listening...'}
+              </span>
             </div>
-          ))}
+          ) : processing ? (
+            <div className="flex items-center gap-2 font-semibold text-agri-700 dark:text-agri-300">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>Transcribing speech, checking live database, and generating voice reply...</span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 font-semibold text-agri-700 dark:text-agri-300">
+              <span>Playing voice reply...</span>
+            </div>
+          )}
+
+          {speaking && (
+            <button
+              type="button"
+              onClick={stopPlayback}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-semibold hover:bg-amber-200"
+            >
+              <VolumeX className="w-3.5 h-3.5" /> Stop Audio
+            </button>
+          )}
         </div>
       )}
+
+      <div className="flex items-center gap-2">
+        {children}
+        <button
+          type="button"
+          disabled={processing || (disabled && !recording)}
+          onClick={recording ? stopRecording : startRecording}
+          className={`px-3.5 py-2.5 rounded-xl text-white font-semibold inline-flex items-center gap-1.5 transition disabled:opacity-50 ${
+            recording ? 'bg-red-600 animate-pulse' : 'bg-agri-600 hover:bg-agri-700'
+          }`}
+          title={recording ? 'Stop recording & send' : 'Speak in any language'}
+          aria-label={recording ? 'Stop recording' : 'Start voice recording'}
+        >
+          {processing ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : recording ? (
+            <Square className="w-4 h-4" />
+          ) : (
+            <Mic className="w-4 h-4" />
+          )}
+          <span className="text-xs hidden sm:inline">
+            {processing ? 'Processing...' : recording ? 'Stop' : 'Speak'}
+          </span>
+        </button>
+      </div>
     </div>
   );
 }

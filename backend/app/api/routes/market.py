@@ -29,6 +29,8 @@ class MarketRecommendationRequest(BaseModel):
     days_ahead: int = Field(default=7, ge=1, le=14)
     # Keys can be the returned market label or market name; values are farmer-supplied INR/quintal.
     transport_costs_per_quintal: dict[str, float] = Field(default_factory=dict)
+    origin_lat: Optional[float] = None
+    origin_lon: Optional[float] = None
 
 
 @router.get("/prices")
@@ -149,4 +151,6 @@ async def recommend_market(request: MarketRecommendationRequest):
         crop_name=request.crop_name,
         transport_costs_per_quintal=request.transport_costs_per_quintal,
         days_ahead=request.days_ahead,
+        origin_lat=request.origin_lat,
+        origin_lon=request.origin_lon,
     )

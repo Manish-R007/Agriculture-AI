@@ -21,11 +21,15 @@ router = APIRouter()
 class EquipmentCreateRequest(BaseModel):
     name: str = Field(..., min_length=2, max_length=200)
     description: Optional[str] = Field(None, max_length=2000)
-    category: str = Field(..., pattern="^(tractor|harvester|irrigation|sprayer|tools|other)$")
+    category: str = Field(..., pattern="^(tractor|harvester|irrigation|sprayer|tools|seeds|fertilizer|other)$")
     brand: Optional[str] = Field(None, max_length=100)
     condition: str = Field(default="used", pattern="^(new|used|refurbished)$")
     price: float = Field(..., gt=0)
     negotiable: bool = True
+    discount_percent: float = Field(default=0.0, ge=0, le=90)
+    is_company_offer: bool = False
+    sponsor_company: Optional[str] = Field(None, max_length=150)
+    reward_points_discount: int = Field(default=0, ge=0)
     location: Optional[str] = Field(None, max_length=250)
     contact_phone: Optional[str] = Field(None, max_length=20)
 
@@ -41,6 +45,10 @@ class EquipmentResponse(BaseModel):
     condition: str
     price: float
     negotiable: bool
+    discount_percent: float = 0.0
+    is_company_offer: bool = False
+    sponsor_company: Optional[str] = None
+    reward_points_discount: int = 0
     images: List[str] = Field(default_factory=list)
     location: Optional[str] = None
     contact_phone: Optional[str] = None
@@ -61,6 +69,10 @@ def serialize_equipment(e: Equipment) -> EquipmentResponse:
         condition=e.condition,
         price=e.price,
         negotiable=e.negotiable,
+        discount_percent=getattr(e, "discount_percent", 0.0) or 0.0,
+        is_company_offer=getattr(e, "is_company_offer", False) or False,
+        sponsor_company=getattr(e, "sponsor_company", None),
+        reward_points_discount=getattr(e, "reward_points_discount", 0) or 0,
         images=e.images or [],
         location=e.location,
         contact_phone=e.contact_phone,
@@ -87,6 +99,10 @@ async def create_equipment_listing(
         condition=payload.condition,
         price=payload.price,
         negotiable=payload.negotiable,
+        discount_percent=payload.discount_percent,
+        is_company_offer=payload.is_company_offer,
+        sponsor_company=payload.sponsor_company,
+        reward_points_discount=payload.reward_points_discount,
         location=payload.location or current_user.district or current_user.farm_address,
         contact_phone=payload.contact_phone or current_user.phone,
         status="available",
