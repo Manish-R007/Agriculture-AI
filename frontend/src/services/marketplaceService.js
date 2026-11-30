@@ -44,6 +44,8 @@ export const paymentService = {
     api.get(`/api/transactions/${id}/invoice`, { responseType: 'blob' }).then((r) => r.data),
   downloadReport: (params) =>
     api.get('/api/transactions/report', { params, responseType: 'blob' }).then((r) => r.data),
+  cancelTransaction: (id) =>
+    api.post(`/api/transactions/${id}/cancel`).then((r) => r.data),
 };
 
 export const rewardService = {
@@ -66,6 +68,9 @@ export const equipmentService = {
       })
       .then((r) => r.data);
   },
+  placeOrder: (id, data) => api.post(`/api/equipment/${id}/order`, data).then((r) => r.data),
+  myOrders: () => api.get('/api/equipment/orders/me').then((r) => r.data),
+  advanceOrder: (orderId) => api.put(`/api/equipment/orders/${orderId}/advance`).then((r) => r.data),
 };
 
 export const marketService = {

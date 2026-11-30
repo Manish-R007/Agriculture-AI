@@ -12,6 +12,7 @@ from app.core.security import get_current_user
 from app.models.market_price import MarketPrice
 from app.models.user import User
 from app.services.market.market_data_service import (
+    fetch_realtime_agmarknet_prices,
     sync_agmarknet_from_datagov,
     import_agmarknet_csv_bytes,
 )
@@ -37,9 +38,17 @@ class MarketRecommendationRequest(BaseModel):
 async def get_market_prices(
     crop_name: Optional[str] = Query(None),
     state: Optional[str] = Query(None),
+    live: bool = Query(False),
     limit: int = Query(1000, ge=1, le=2000),
 ):
-    """Retrieve stored real agricultural market prices with source & last-updated timestamp."""
+    """Retrieve stored real agricultural market prices, optionally fetching live Agmarknet data first."""
+    live_sync = None
+    if live:
+        live_sync = await fetch_realtime_agmarknet_prices(
+            crop_name=crop_name,
+            state=state,
+            limit=min(limit, 100),
+        )
     query = {}
     if crop_name:
         query["crop_name"] = {"$regex": re.escape(crop_name.strip()), "$options": "i"}
@@ -56,6 +65,7 @@ async def get_market_prices(
         "count": total_count,
         "records_returned": len(records),
         "latest_updated_at": latest_updated,
+        "live_sync": live_sync,
         "available_crops": crops,
         "records": [
             {

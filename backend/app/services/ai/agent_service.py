@@ -24,6 +24,7 @@ from app.models.transaction import Transaction
 from app.models.reward import RewardPoints
 from app.models.wallet import Wallet, WalletTransaction
 from app.models.ai_conversation import AIConversation
+from app.services.market.market_data_service import fetch_realtime_agmarknet_prices
 from app.services.ml.price_predictor import analyze_crop_market_and_predict
 
 
@@ -178,27 +179,63 @@ def _build_user_tools(user: User):
             }
         )
 
+    def _normalize_crop_query(crop_name: str) -> str:
+        c = crop_name.strip()
+        lower = c.lower()
+        if lower.endswith("oes") and len(lower) > 4:
+            return c[:-2]
+        if lower.endswith("ies") and len(lower) > 4:
+            return c[:-3] + "y"
+        if lower.endswith("s") and not lower.endswith("ss") and len(lower) > 3:
+            return c[:-1]
+        return c
+
     @tool
-    async def get_real_market_prices(crop_name: str = "") -> str:
-        """Retrieve actual agricultural mandi market prices stored in MongoDB (from Agmarknet/data.gov.in)."""
+    async def get_real_market_prices(crop_name: str = "", state: str = "") -> str:
+        """Fetch live market prices (data.gov.in Agmarknet or TGK Agro Live Feed) for a crop and fall back to stored MongoDB market records."""
+        normalized_crop = _normalize_crop_query(crop_name) if crop_name.strip() else ""
+        live_status = (
+            await fetch_realtime_agmarknet_prices(
+                crop_name=normalized_crop,
+                state=state.strip() or None,
+                limit=15,
+            )
+            if normalized_crop
+            else {"live_fetched": False, "platform": "TGK Agro Live Feed", "records_fetched": 0}
+        )
         query = {}
-        if crop_name.strip():
+        if normalized_crop:
             query["crop_name"] = {
-                "$regex": re.escape(crop_name.strip()),
+                "$regex": re.escape(normalized_crop),
                 "$options": "i",
             }
-        prices = await MarketPrice.find(query).sort("-fetched_at").limit(10).to_list()
+        if state.strip():
+            query["state"] = {
+                "$regex": re.escape(state.strip()),
+                "$options": "i",
+            }
+        prices = await MarketPrice.find(query).sort([("price_date", -1), ("fetched_at", -1)]).limit(10).to_list()
+        if not prices and state.strip() and normalized_crop:
+            # Retry without state filter if state-specific records are unavailable
+            prices = await MarketPrice.find(
+                {"crop_name": {"$regex": re.escape(normalized_crop), "$options": "i"}}
+            ).sort([("price_date", -1), ("fetched_at", -1)]).limit(10).to_list()
         if not prices:
             return json.dumps(
                 {
                     "count": 0,
+                    "platform": live_status.get("platform", "TGK Agro Live Feed"),
+                    "live_fetched": live_status.get("live_fetched", False),
                     "prices": [],
-                    "note": "No verified market price records are currently stored in the database. Market data may need to be synced from Market Intelligence.",
+                    "note": "No market price records are currently available for that crop. Sync Market Intelligence or import a CSV.",
                 }
             )
         return json.dumps(
             {
                 "count": len(prices),
+                "platform": live_status.get("platform", "TGK Agro Live Feed"),
+                "live_fetched": live_status.get("live_fetched", False),
+                "live_records_fetched": live_status.get("records_fetched", 0),
                 "prices": [
                     {
                         "crop_name": m.crop_name,
@@ -207,9 +244,11 @@ def _build_user_tools(user: User):
                         "state": m.state,
                         "min_price": m.min_price,
                         "max_price": m.max_price,
-                        "modal_price": m.modal_price,
+                        "modal_price": m.modal_price if m.modal_price is not None else m.price,
+                        "price": m.price if m.price is not None else m.modal_price,
                         "unit": m.unit,
                         "source": m.source,
+                        "price_date": m.price_date.isoformat() if m.price_date else None,
                         "fetched_at": m.fetched_at.isoformat(),
                     }
                     for m in prices

@@ -83,6 +83,23 @@ export default function TransactionsPage() {
     }
   };
 
+  const handleCancelTransaction = async (tx) => {
+    if (!window.confirm(`Cancel transaction for ${tx.crop_name} (₹${tx.amount.toLocaleString()})?${tx.status === 'completed' ? ' Paid amount will be refunded to the buyer wallet.' : ''}`)) {
+      return;
+    }
+    try {
+      const res = await paymentService.cancelTransaction(tx.id);
+      toast.success(
+        res.refunded
+          ? `Transaction cancelled & ₹${res.refunded_amount.toLocaleString()} refunded to wallet!`
+          : 'Transaction cancelled.'
+      );
+      loadTransactions();
+    } catch (err) {
+      toast.error(err.response?.data?.detail || 'Failed to cancel transaction.');
+    }
+  };
+
   const handleExportReport = async () => {
     setExporting(true);
     try {
@@ -264,6 +281,15 @@ export default function TransactionsPage() {
                       >
                         <FileDown className="w-3.5 h-3.5" /> Invoice PDF
                       </button>
+                      {(tx.status === 'pending' || tx.status === 'completed') && (
+                        <button
+                          type="button"
+                          onClick={() => handleCancelTransaction(tx)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 text-xs font-semibold"
+                        >
+                          {tx.status === 'completed' ? 'Cancel & Refund' : 'Cancel'}
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>

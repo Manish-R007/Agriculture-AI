@@ -21,6 +21,7 @@ from app.models.market_price import MarketPrice
 # Official data.gov.in Agmarknet daily commodity price resource ID
 DATA_GOV_AGMARKNET_RESOURCE_ID = "9ef84268-d588-465a-a308-a864a43d0070"
 DATA_GOV_URL = f"https://api.data.gov.in/resource/{DATA_GOV_AGMARKNET_RESOURCE_ID}"
+TGK_AGRO_LIVE_URL = "https://tgkagro.com/prices/live_prices.json"
 
 
 def _parse_float(val) -> Optional[float]:
@@ -129,6 +130,171 @@ async def sync_agmarknet_from_datagov(
         "records_fetched": len(records),
         "records_saved": inserted,
         "fetched_at": now.isoformat(),
+    }
+
+
+async def _fetch_tgkagro_live_prices(crop_name: Optional[str] = None) -> dict:
+    """
+    Keyless public live Indian commodity price feed fallback (TGK Agro).
+    Upserts live INR/quintal prices into MongoDB when data.gov.in is unavailable.
+    """
+    try:
+        async with httpx.AsyncClient(
+            timeout=10.0,
+            follow_redirects=True,
+            headers={"User-Agent": "Mozilla/5.0"},
+        ) as client:
+            resp = await client.get(TGK_AGRO_LIVE_URL)
+        if resp.status_code >= 400:
+            return {
+                "live_fetched": False,
+                "platform": "TGK Agro Live Feed",
+                "records_fetched": 0,
+                "error": f"TGK Agro returned HTTP {resp.status_code}",
+            }
+        payload = resp.json()
+        items = payload.get("items") or []
+    except Exception as exc:
+        return {
+            "live_fetched": False,
+            "platform": "TGK Agro Live Feed",
+            "records_fetched": 0,
+            "error": str(exc),
+        }
+
+    now = datetime.now(timezone.utc)
+    collection = MarketPrice.get_motor_collection()
+    bulk_ops = []
+    matched_count = 0
+    needle = (crop_name or "").strip().lower()
+
+    for item in items:
+        name = (item.get("name") or "").strip()
+        inr_price = _parse_float(item.get("inr_per_quintal"))
+        if not name or inr_price is None:
+            continue
+        if needle and needle in name.lower():
+            matched_count += 1
+        price_date = _parse_date(item.get("as_of") or payload.get("last_reviewed") or "")
+        document = {
+            "crop_name": name,
+            "commodity_group": item.get("grade") or None,
+            "market_name": f"All-India ({item.get('markets', 0)} reporting markets)" if item.get("markets") else "All-India",
+            "district": None,
+            "state": "India",
+            "modal_price": inr_price,
+            "price": inr_price,
+            "unit": "quintal",
+            "source": "TGK Agro Live Feed",
+            "source_url": TGK_AGRO_LIVE_URL,
+            "fetched_at": now,
+            "price_date": price_date,
+        }
+        selector = {
+            "crop_name": name,
+            "price_date": price_date,
+            "source": "TGK Agro Live Feed",
+        }
+        bulk_ops.append(UpdateOne(selector, {"$set": document}, upsert=True))
+
+    if bulk_ops:
+        await collection.bulk_write(bulk_ops, ordered=False)
+
+    return {
+        "live_fetched": True,
+        "platform": "TGK Agro Live Feed",
+        "records_fetched": len(bulk_ops),
+        "matched_records": matched_count,
+        "fetched_at": now.isoformat(),
+        "error": None,
+    }
+
+
+async def fetch_realtime_agmarknet_prices(
+    crop_name: Optional[str] = None,
+    state: Optional[str] = None,
+    limit: int = 20,
+) -> dict:
+    """
+    Fetch live mandi prices from data.gov.in (Agmarknet) when configured,
+    falling back automatically to the keyless TGK Agro Live Feed when data.gov.in is unavailable.
+    """
+    api_key = settings.DATA_GOV_API_KEY.strip()
+    if not api_key or "your-data-gov" in api_key:
+        return await _fetch_tgkagro_live_prices(crop_name=crop_name)
+
+    params = {
+        "api-key": api_key,
+        "format": "json",
+        "limit": min(max(limit, 1), 100),
+    }
+    if state and state.strip():
+        params["filters[state]"] = state.strip()
+    if crop_name and crop_name.strip():
+        params["filters[commodity]"] = crop_name.strip()
+
+    try:
+        async with httpx.AsyncClient(timeout=12.0) as client:
+            resp = await client.get(DATA_GOV_URL, params=params)
+        if resp.status_code >= 400:
+            return await _fetch_tgkagro_live_prices(crop_name=crop_name)
+        records = resp.json().get("records") or []
+    except Exception:
+        return await _fetch_tgkagro_live_prices(crop_name=crop_name)
+
+    now = datetime.now(timezone.utc)
+    collection = MarketPrice.get_motor_collection()
+    bulk_ops = []
+    for rec in records:
+        crop = (rec.get("commodity") or "").strip()
+        if not crop:
+            continue
+        modal_p = _parse_float(rec.get("modal_price"))
+        min_p = _parse_float(rec.get("min_price"))
+        max_p = _parse_float(rec.get("max_price"))
+        if modal_p is None and min_p is None and max_p is None:
+            continue
+
+        market_name = (rec.get("market") or "").strip() or None
+        district = (rec.get("district") or "").strip() or None
+        rec_state = (rec.get("state") or state or "").strip() or None
+        price_date = _parse_date(rec.get("arrival_date", ""))
+        document = {
+            "crop_name": crop,
+            "market_name": market_name,
+            "district": district,
+            "state": rec_state,
+            "min_price": min_p,
+            "max_price": max_p,
+            "modal_price": modal_p,
+            "arrival_metric_tonnes": _parse_float(
+                rec.get("arrival") or rec.get("arrival_quantity") or rec.get("arrivals")
+            ),
+            "unit": "quintal",
+            "source": "data.gov.in (Agmarknet)",
+            "source_url": DATA_GOV_URL,
+            "fetched_at": now,
+            "price_date": price_date,
+        }
+        selector = {
+            "crop_name": crop,
+            "price_date": price_date,
+            "source": "data.gov.in (Agmarknet)",
+            "market_name": market_name,
+            "district": district,
+            "state": rec_state,
+        }
+        bulk_ops.append(UpdateOne(selector, {"$set": document}, upsert=True))
+
+    if bulk_ops:
+        await collection.bulk_write(bulk_ops, ordered=False)
+
+    return {
+        "live_fetched": True,
+        "platform": "data.gov.in (Agmarknet)",
+        "records_fetched": len(bulk_ops),
+        "fetched_at": now.isoformat(),
+        "error": None,
     }
 
 
