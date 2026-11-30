@@ -1,0 +1,127 @@
+{
+  "dataset": "agri_market_demo_synthetic.csv",
+  "synthetic_only": true,
+  "warning": "Generated data validates implementation and demonstration flow only. It is not evidence of real market forecasting accuracy.",
+  "rows": 16776,
+  "crop_market_series": 24,
+  "metrics": {
+    "price": {
+      "target": "price",
+      "n_test_predictions": 3360,
+      "mae": 29.611,
+      "rmse": 38.589,
+      "smape_percent": 1.243,
+      "last_value_baseline_mae": 34.592,
+      "test_baseline_metrics": {
+        "last observed": {
+          "target": "price",
+          "n_test_predictions": 3360,
+          "mae": 34.592,
+          "rmse": 44.79,
+          "smape_percent": 1.46
+        },
+        "7-observation mean": {
+          "target": "price",
+          "n_test_predictions": 3360,
+          "mae": 28.765,
+          "rmse": 37.331,
+          "smape_percent": 1.211
+        },
+        "7-day seasonal naive": {
+          "target": "price",
+          "n_test_predictions": 3360,
+          "mae": 34.257,
+          "rmse": 44.596,
+          "smape_percent": 1.445
+        }
+      },
+      "forecast_windows": 480,
+      "selected_methods": {
+        "7-observation mean": 214,
+        "Ridge Regression": 197,
+        "last observed": 62,
+        "7-day seasonal naive": 7
+      },
+      "training_test_split": "chronological 80/20 per crop-market, weekly 7-day forecast origins"
+    },
+    "demand": {
+      "target": "demand",
+      "n_test_predictions": 3360,
+      "mae": 16.811,
+      "rmse": 21.305,
+      "smape_percent": 8.032,
+      "last_value_baseline_mae": 20.406,
+      "test_baseline_metrics": {
+        "last observed": {
+          "target": "demand",
+          "n_test_predictions": 3360,
+          "mae": 20.406,
+          "rmse": 26.026,
+          "smape_percent": 9.69
+        },
+        "7-observation mean": {
+          "target": "demand",
+          "n_test_predictions": 3360,
+          "mae": 16.203,
+          "rmse": 20.484,
+          "smape_percent": 7.714
+        },
+        "7-day seasonal naive": {
+          "target": "demand",
+          "n_test_predictions": 3360,
+          "mae": 20.662,
+          "rmse": 26.222,
+          "smape_percent": 9.873
+        }
+      },
+      "forecast_windows": 480,
+      "selected_methods": {
+        "7-observation mean": 392,
+        "last observed": 59,
+        "7-day seasonal naive": 13,
+        "Ridge Regression": 16
+      },
+      "training_test_split": "chronological 80/20 per crop-market, weekly 7-day forecast origins"
+    },
+    "arrival": {
+      "target": "arrival",
+      "n_test_predictions": 3360,
+      "mae": 3.199,
+      "rmse": 4.052,
+      "smape_percent": 6.841,
+      "last_value_baseline_mae": 4.152,
+      "test_baseline_metrics": {
+        "last observed": {
+          "target": "arrival",
+          "n_test_predictions": 3360,
+          "mae": 4.152,
+          "rmse": 5.196,
+          "smape_percent": 8.889
+        },
+        "7-observation mean": {
+          "target": "arrival",
+          "n_test_predictions": 3360,
+          "mae": 3.112,
+          "rmse": 3.918,
+          "smape_percent": 6.663
+        },
+        "7-day seasonal naive": {
+          "target": "arrival",
+          "n_test_predictions": 3360,
+          "mae": 4.035,
+          "rmse": 5.078,
+          "smape_percent": 8.613
+        }
+      },
+      "forecast_windows": 480,
+      "selected_methods": {
+        "7-observation mean": 425,
+        "Ridge Regression": 21,
+        "7-day seasonal naive": 5,
+        "last observed": 29
+      },
+      "training_test_split": "chronological 80/20 per crop-market, weekly 7-day forecast origins"
+    }
+  },
+  "market_rankings_rows": 24
+}

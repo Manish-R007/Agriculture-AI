@@ -1,6 +1,6 @@
 # AgriConnect AI — Intelligent Farmer-to-Market Direct Trading & Real-Time Bidding Platform
 
-AgriConnect AI connects farmers directly with buyers through a transparent, stock-market-style real-time bidding marketplace, eliminating unnecessary middlemen. It integrates **MongoDB** for persistence, **FastAPI + WebSockets** for real-time trading, **Razorpay Test Mode** for payments and prepaid wallet top-ups, **OpenRouter + LangChain** for tool-grounded agricultural AI assistance, **ElevenLabs** for Kannada & English speech-to-text and voice synthesis, **Scikit-learn** for market price forecasting on real Agmarknet/data.gov.in data, and **Leaflet / OpenStreetMap** for farm location mapping.
+AgriConnect AI connects farmers directly with buyers through a transparent, stock-market-style real-time bidding marketplace, eliminating unnecessary middlemen. It integrates **MongoDB** for persistence, **FastAPI + WebSockets** for real-time trading, **Razorpay Test Mode** for payments and prepaid wallet top-ups, **OpenRouter + LangChain** for tool-grounded agricultural AI assistance, **ElevenLabs** for Kannada & English speech-to-text and voice synthesis, **Scikit-learn** for short-horizon price and arrival forecasting from dated market records, and **Leaflet / OpenStreetMap** for farm location mapping.
 
 ---
 
@@ -28,7 +28,11 @@ AgriConnect AI connects farmers directly with buyers through a transparent, stoc
 9. **Agricultural Equipment Marketplace**:
    - Real database-backed listings for tractors, harvesters, irrigation equipment, sprayers, and tools.
 10. **Market Intelligence & Scikit-learn ML**:
-    - Syncs genuine mandi data from `data.gov.in` (Agmarknet) or official CSV imports, stores source & `fetched_at` timestamps, and trains a Scikit-learn `RandomForestRegressor + Ridge` ensemble only when sufficient real historical points exist.
+    - Imports dated Agmarknet CSV records, including commodity-level price, MSP and arrival exports, or syncs records from `data.gov.in`.
+    - Builds separate per-crop price and arrival forecasts with lag and rolling-average features. A scaled Ridge model is selected only when it beats last-value, 7-observation-mean, and 7-day seasonal baselines on a recursive chronological holdout. Missing source values remain missing.
+    - Shows a simple baseline after 8 observations. It selects Ridge only after 42 observations and only if Ridge improves at least 10% over the best simple baseline across three rolling 7-observation holdouts. A single month supports only a short-horizon estimate; it is not enough to establish yearly seasonality.
+    - Forecasts platform bid counts separately when dated bid history is available. This measures activity inside AgriConnect, not total crop demand. The supplied CSV has arrivals (supply) but no market-wide demand measurements.
+    - Market-specific recommendations require source rows with market/location fields. A crop-only dataset supports crop-level trends but cannot identify a best mandi. Arrivals are a supply measure, not a direct measure of demand.
 11. **Real-Time Notifications, Farmer-Buyer Chat & Admin Dashboard**:
     - Instant WebSocket notifications, persistent direct chat with unread counts, moderation reports, and admin oversight.
 
@@ -97,6 +101,9 @@ npm run dev
 ```
 Open http://localhost:5173 in your browser.
 
+### 3. Import Market Forecast Data
+Sign in, open **Market Intelligence**, choose **Import market CSV**, and select `backend/data/agri_market_schema_transformed.csv` for the supplied national crop-level series. To exercise local-market ranking and demand forecasting end to end, generate and import `backend/data/agri_market_demo_synthetic.csv`; it has fictional markets and generated values, clearly labeled in the UI as synthetic. See [backend/data/README.md](backend/data/README.md) for data limits and the chronological model evaluation command. Synthetic results validate the demo path only, not real market accuracy.
+
 ---
 
 ## External Service Credits & Free-Tier Notes
@@ -105,7 +112,7 @@ Open http://localhost:5173 in your browser.
 |---|---|---|
 | **MongoDB Community** | Free (local) | Runs directly on Windows 11; no cloud limits |
 | **Razorpay Test Mode** | Unlimited test payments | Uses `rzp_test_` keys; test UPI `success@razorpay` or test cards; zero real money |
-| **OpenRouter** | Free models available (e.g. `meta-llama/llama-3.1-8b-instruct:free`) | Rate-limited per minute/day; paid credits optional |
+| **OpenRouter** | Model availability and pricing vary | The configured `meta-llama/llama-3.1-8b-instruct` model may incur usage charges; check its current pricing in OpenRouter |
 | **ElevenLabs** | Free tier: 10,000 characters/month | Scribe STT & TTS consume monthly character/credit quota |
 | **data.gov.in (Agmarknet)** | Free public API key | Subject to daily API call limits; CSV upload also supported |
 | **OpenStreetMap / Leaflet** | Free | Standard tile usage policy applies |
@@ -133,4 +140,4 @@ npm run build
 - **MongoDB not connecting**: Ensure the `MongoDB` Windows service is running (`Get-Service MongoDB` or `services.msc`).
 - **Razorpay / OpenRouter / ElevenLabs returning HTTP 503**: Confirm the corresponding keys in `backend/.env` are filled in (not placeholder values) and restart `uvicorn`.
 - **Microphone blocked in Voice Assistant**: Allow microphone permission in your browser on `http://localhost:5173`.
-- **Insufficient ML prediction data**: The Scikit-learn model requires at least 6 real stored market price records for the selected crop. Sync from `data.gov.in` or upload an official Agmarknet CSV.
+- **Insufficient ML prediction data**: A baseline needs at least 8 dated observations per crop and target. Ridge model selection needs at least 42 observations for three rolling validation windows. Sync from `data.gov.in` or upload a dated market CSV.

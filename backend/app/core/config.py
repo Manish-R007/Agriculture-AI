@@ -32,7 +32,7 @@ class Settings(BaseSettings):
 
     # ----- OpenRouter -----
     OPENROUTER_API_KEY: str = ""
-    OPENROUTER_MODEL: str = "meta-llama/llama-3.1-8b-instruct:free"
+    OPENROUTER_MODEL: str = "meta-llama/llama-3.1-8b-instruct"
 
     # ----- ElevenLabs -----
     ELEVENLABS_API_KEY: str = ""

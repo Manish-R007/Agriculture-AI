@@ -1,0 +1,751 @@
+Date,Commodity Group,Commodity,MSP (Rs./Quintal) 2026-27,Price (Rs./Quintal),Arrival (Metric Tonnes)
+01-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2159.78,5636.43
+01-11-2026,Cereals,Barley(Jau),2150.00,2774.83,38.38
+01-11-2026,Cereals,Jowar(Sorghum),4023.00,4244.12,481.72
+01-11-2026,Cereals,Maize,2410.00,2779.91,9585.73
+01-11-2026,Cereals,Paddy(Common),2441.00,3302.19,51765.62
+01-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2521.00,6685.45
+01-11-2026,Cereals,Ragi(Finger Millet),5205.00,3840.68,38.25
+01-11-2026,Cereals,Wheat,2585.00,2498.32,50606.43
+01-11-2026,Fibre Crops,Cotton,8267.00,7996.67,5178.80
+01-11-2026,Fibre Crops,Jute,5650.00,350.68,21.61
+01-11-2026,Oil Seeds,Copra,12100.00,11090.65,2.49
+01-11-2026,Oil Seeds,Groundnut,7517.00,7319.49,2612.24
+01-11-2026,Oil Seeds,Mustard,6200.00,9388.00,3435.33
+01-11-2026,Oil Seeds,Safflower,6540.00,5964.82,103.01
+01-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,12870.10,210.52
+01-11-2026,Oil Seeds,Soyabean,5708.00,8506.47,3000.86
+01-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,-,-
+01-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,9398.52,1396.14
+01-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7827.72,606.87
+01-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7403.75,1683.45
+01-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9183.22,540.02
+01-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,8878.78,494.07
+01-11-2026,Vegetables,Onion,-,2882.44,23161.24
+01-11-2026,Vegetables,Potato,-,543.23,47204.57
+01-11-2026,Vegetables,Tomato,-,1419.53,11158.32
+02-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2192.10,6170.76
+02-11-2026,Cereals,Barley(Jau),2150.00,2759.21,37.98
+02-11-2026,Cereals,Jowar(Sorghum),4023.00,4251.50,351.06
+02-11-2026,Cereals,Maize,2410.00,2734.26,11152.50
+02-11-2026,Cereals,Paddy(Common),2441.00,3315.42,38318.71
+02-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2513.04,4476.05
+02-11-2026,Cereals,Ragi(Finger Millet),5205.00,3829.05,32.00
+02-11-2026,Cereals,Wheat,2585.00,2519.93,46586.21
+02-11-2026,Fibre Crops,Cotton,8267.00,8084.79,5527.51
+02-11-2026,Fibre Crops,Jute,5650.00,344.38,22.74
+02-11-2026,Oil Seeds,Copra,12100.00,11076.22,1.88
+02-11-2026,Oil Seeds,Groundnut,7517.00,7561.12,4478.44
+02-11-2026,Oil Seeds,Mustard,6200.00,9409.59,2632.22
+02-11-2026,Oil Seeds,Safflower,6540.00,5805.47,83.69
+02-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,12515.55,252.32
+02-11-2026,Oil Seeds,Soyabean,5708.00,8277.55,3073.83
+02-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7200.31,12.94
+02-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,9333.26,1563.37
+02-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7644.78,416.35
+02-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7443.76,1683.45
+02-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9249.64,533.60
+02-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9048.50,436.02
+02-11-2026,Vegetables,Onion,-,2811.77,23519.98
+02-11-2026,Vegetables,Potato,-,538.03,51732.68
+02-11-2026,Vegetables,Tomato,-,1373.58,13558.63
+03-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2253.22,5528.03
+03-11-2026,Cereals,Barley(Jau),2150.00,2744.98,37.98
+03-11-2026,Cereals,Jowar(Sorghum),4023.00,4284.00,377.27
+03-11-2026,Cereals,Maize,2410.00,2705.57,8936.72
+03-11-2026,Cereals,Paddy(Common),2441.00,3374.92,45346.22
+03-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2529.03,4266.61
+03-11-2026,Cereals,Ragi(Finger Millet),5205.00,-,-
+03-11-2026,Cereals,Wheat,2585.00,2569.88,42627.35
+03-11-2026,Fibre Crops,Cotton,8267.00,8116.15,5818.09
+03-11-2026,Fibre Crops,Jute,5650.00,345.44,23.21
+03-11-2026,Oil Seeds,Copra,12100.00,11114.19,2.79
+03-11-2026,Oil Seeds,Groundnut,7517.00,7348.48,7617.00
+03-11-2026,Oil Seeds,Mustard,6200.00,9215.38,3435.33
+03-11-2026,Oil Seeds,Safflower,6540.00,5484.80,107.71
+03-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,12469.10,454.48
+03-11-2026,Oil Seeds,Soyabean,5708.00,8271.00,2571.14
+03-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7417.16,12.00
+03-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,9256.06,981.90
+03-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7660.86,421.61
+03-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7380.53,1546.30
+03-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9288.74,609.92
+03-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9010.74,337.36
+03-11-2026,Vegetables,Onion,-,2950.78,16579.12
+03-11-2026,Vegetables,Potato,-,564.13,52941.93
+03-11-2026,Vegetables,Tomato,-,1229.17,14285.69
+04-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2224.96,6961.45
+04-11-2026,Cereals,Barley(Jau),2150.00,2720.96,37.98
+04-11-2026,Cereals,Jowar(Sorghum),4023.00,4221.96,293.16
+04-11-2026,Cereals,Maize,2410.00,2703.29,6885.44
+04-11-2026,Cereals,Paddy(Common),2441.00,3390.81,38318.71
+04-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2515.44,5151.89
+04-11-2026,Cereals,Ragi(Finger Millet),5205.00,3765.32,38.25
+04-11-2026,Cereals,Wheat,2585.00,2564.56,33735.25
+04-11-2026,Fibre Crops,Cotton,8267.00,8052.82,5178.80
+04-11-2026,Fibre Crops,Jute,5650.00,343.71,31.45
+04-11-2026,Oil Seeds,Copra,12100.00,11895.92,3.18
+04-11-2026,Oil Seeds,Groundnut,7517.00,7099.64,7890.71
+04-11-2026,Oil Seeds,Mustard,6200.00,9409.72,3137.03
+04-11-2026,Oil Seeds,Safflower,6540.00,5410.39,100.10
+04-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,12775.80,527.04
+04-11-2026,Oil Seeds,Soyabean,5708.00,7947.68,2824.33
+04-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7555.55,13.00
+04-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,9288.10,1360.81
+04-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7424.28,255.91
+04-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7148.80,1337.31
+04-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9243.87,488.26
+04-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,8975.45,407.08
+04-11-2026,Vegetables,Onion,-,2755.78,15858.27
+04-11-2026,Vegetables,Potato,-,614.00,53083.07
+04-11-2026,Vegetables,Tomato,-,1238.49,12855.42
+05-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2255.46,6597.69
+05-11-2026,Cereals,Barley(Jau),2150.00,2758.87,43.69
+05-11-2026,Cereals,Jowar(Sorghum),4023.00,4283.94,331.78
+05-11-2026,Cereals,Maize,2410.00,2730.40,6885.44
+05-11-2026,Cereals,Paddy(Common),2441.00,3408.07,38318.71
+05-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2524.18,5744.47
+05-11-2026,Cereals,Ragi(Finger Millet),5205.00,3768.47,38.25
+05-11-2026,Cereals,Wheat,2585.00,2603.75,33059.42
+05-11-2026,Fibre Crops,Cotton,8267.00,7999.00,6691.50
+05-11-2026,Fibre Crops,Jute,5650.00,341.27,34.50
+05-11-2026,Oil Seeds,Copra,12100.00,12061.57,4.25
+05-11-2026,Oil Seeds,Groundnut,7517.00,7178.46,6595.25
+05-11-2026,Oil Seeds,Mustard,6200.00,9083.85,2659.32
+05-11-2026,Oil Seeds,Safflower,6540.00,5412.66,101.73
+05-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,13251.18,595.61
+05-11-2026,Oil Seeds,Soyabean,5708.00,8048.10,2764.79
+05-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7591.78,13.00
+05-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,9164.00,1321.86
+05-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7386.73,249.81
+05-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7182.99,1143.91
+05-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9301.22,413.13
+05-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9119.38,385.16
+05-11-2026,Vegetables,Onion,-,2801.57,11885.90
+05-11-2026,Vegetables,Potato,-,576.05,52174.56
+05-11-2026,Vegetables,Tomato,-,1190.30,13313.77
+06-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2245.96,7118.05
+06-11-2026,Cereals,Barley(Jau),2150.00,2731.23,53.80
+06-11-2026,Cereals,Jowar(Sorghum),4023.00,4237.98,350.96
+06-11-2026,Cereals,Maize,2410.00,2759.34,7516.37
+06-11-2026,Cereals,Paddy(Common),2441.00,3467.56,38318.71
+06-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2537.16,5208.10
+06-11-2026,Cereals,Ragi(Finger Millet),5205.00,3791.27,36.75
+06-11-2026,Cereals,Wheat,2585.00,2596.66,28946.05
+06-11-2026,Fibre Crops,Cotton,8267.00,8043.45,8617.68
+06-11-2026,Fibre Crops,Jute,5650.00,339.81,36.46
+06-11-2026,Oil Seeds,Copra,12100.00,12053.13,3.44
+06-11-2026,Oil Seeds,Groundnut,7517.00,7195.61,6189.30
+06-11-2026,Oil Seeds,Mustard,6200.00,8857.26,2669.16
+06-11-2026,Oil Seeds,Safflower,6540.00,5421.01,82.41
+06-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,13213.09,680.33
+06-11-2026,Oil Seeds,Soyabean,5708.00,8237.88,3257.09
+06-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7648.15,13.00
+06-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,9119.53,2160.12
+06-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7448.28,339.26
+06-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7297.34,961.10
+06-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9281.82,417.99
+06-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9137.28,317.22
+06-11-2026,Vegetables,Onion,-,2923.24,11056.04
+06-11-2026,Vegetables,Potato,-,598.89,50436.71
+06-11-2026,Vegetables,Tomato,-,1216.41,12877.20
+07-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2240.10,6721.25
+07-11-2026,Cereals,Barley(Jau),2150.00,2723.86,38.75
+07-11-2026,Cereals,Jowar(Sorghum),4023.00,4217.51,564.87
+07-11-2026,Cereals,Maize,2410.00,2746.76,6885.44
+07-11-2026,Cereals,Paddy(Common),2441.00,3428.85,38318.71
+07-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2529.94,6685.45
+07-11-2026,Cereals,Ragi(Finger Millet),5205.00,3694.15,38.25
+07-11-2026,Cereals,Wheat,2585.00,2616.12,27738.99
+07-11-2026,Fibre Crops,Cotton,8267.00,8084.97,10470.11
+07-11-2026,Fibre Crops,Jute,5650.00,340.39,23.31
+07-11-2026,Oil Seeds,Copra,12100.00,12184.81,3.99
+07-11-2026,Oil Seeds,Groundnut,7517.00,7348.02,5031.98
+07-11-2026,Oil Seeds,Mustard,6200.00,8630.11,2398.82
+07-11-2026,Oil Seeds,Safflower,6540.00,5403.01,92.89
+07-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,13350.96,881.80
+07-11-2026,Oil Seeds,Soyabean,5708.00,8700.41,2571.14
+07-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7645.10,12.08
+07-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,8917.99,2160.12
+07-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7763.19,294.38
+07-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7397.45,749.31
+07-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9343.61,351.80
+07-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9204.11,467.88
+07-11-2026,Vegetables,Onion,-,2928.42,10567.82
+07-11-2026,Vegetables,Potato,-,634.31,34296.61
+07-11-2026,Vegetables,Tomato,-,1233.01,19335.92
+08-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2246.17,6764.35
+08-11-2026,Cereals,Barley(Jau),2150.00,2777.00,37.98
+08-11-2026,Cereals,Jowar(Sorghum),4023.00,4165.45,724.43
+08-11-2026,Cereals,Maize,2410.00,2749.62,6885.44
+08-11-2026,Cereals,Paddy(Common),2441.00,3397.53,38318.71
+08-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2521.32,4981.95
+08-11-2026,Cereals,Ragi(Finger Millet),5205.00,3665.81,30.02
+08-11-2026,Cereals,Wheat,2585.00,2620.43,20349.18
+08-11-2026,Fibre Crops,Cotton,8267.00,8187.25,12933.65
+08-11-2026,Fibre Crops,Jute,5650.00,340.75,22.94
+08-11-2026,Oil Seeds,Copra,12100.00,12502.88,2.89
+08-11-2026,Oil Seeds,Groundnut,7517.00,7574.18,4377.47
+08-11-2026,Oil Seeds,Mustard,6200.00,9263.45,1675.25
+08-11-2026,Oil Seeds,Safflower,6540.00,5330.18,108.75
+08-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,13510.06,908.20
+08-11-2026,Oil Seeds,Soyabean,5708.00,9008.09,2571.14
+08-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7598.23,11.41
+08-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,8520.63,1648.39
+08-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7717.83,263.04
+08-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7427.10,804.25
+08-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9312.10,236.45
+08-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9141.36,357.03
+08-11-2026,Vegetables,Onion,-,2804.98,9738.02
+08-11-2026,Vegetables,Potato,-,680.32,20246.67
+08-11-2026,Vegetables,Tomato,-,1323.10,16251.68
+09-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2301.42,5137.45
+09-11-2026,Cereals,Barley(Jau),2150.00,2827.39,37.98
+09-11-2026,Cereals,Jowar(Sorghum),4023.00,4144.64,840.09
+09-11-2026,Cereals,Maize,2410.00,2779.09,7189.58
+09-11-2026,Cereals,Paddy(Common),2441.00,3389.70,38318.71
+09-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2536.89,4556.81
+09-11-2026,Cereals,Ragi(Finger Millet),5205.00,3638.80,26.50
+09-11-2026,Cereals,Wheat,2585.00,2602.18,36217.78
+09-11-2026,Fibre Crops,Cotton,8267.00,8436.35,16474.41
+09-11-2026,Fibre Crops,Jute,5650.00,339.27,21.27
+09-11-2026,Oil Seeds,Copra,12100.00,12865.70,2.47
+09-11-2026,Oil Seeds,Groundnut,7517.00,7665.65,4904.80
+09-11-2026,Oil Seeds,Mustard,6200.00,9168.69,1735.93
+09-11-2026,Oil Seeds,Safflower,6540.00,5427.18,108.75
+09-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,13450.43,908.20
+09-11-2026,Oil Seeds,Soyabean,5708.00,8926.44,3421.99
+09-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7682.89,10.72
+09-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,8446.78,1219.73
+09-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7680.05,233.40
+09-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7409.90,1317.63
+09-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9176.53,270.43
+09-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9026.07,271.55
+09-11-2026,Vegetables,Onion,-,2802.28,9585.99
+09-11-2026,Vegetables,Potato,-,714.46,17311.07
+09-11-2026,Vegetables,Tomato,-,1284.11,18586.57
+10-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2364.59,4978.65
+10-11-2026,Cereals,Barley(Jau),2150.00,2840.42,37.98
+10-11-2026,Cereals,Jowar(Sorghum),4023.00,4119.17,1287.90
+10-11-2026,Cereals,Maize,2410.00,2775.82,8938.29
+10-11-2026,Cereals,Paddy(Common),2441.00,3392.34,41682.89
+10-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2496.79,5683.94
+10-11-2026,Cereals,Ragi(Finger Millet),5205.00,3654.55,38.25
+10-11-2026,Cereals,Wheat,2585.00,2559.96,31525.79
+10-11-2026,Fibre Crops,Cotton,8267.00,8491.72,16308.62
+10-11-2026,Fibre Crops,Jute,5650.00,337.08,19.83
+10-11-2026,Oil Seeds,Copra,12100.00,-,-
+10-11-2026,Oil Seeds,Groundnut,7517.00,7654.99,3641.86
+10-11-2026,Oil Seeds,Mustard,6200.00,8777.64,1745.49
+10-11-2026,Oil Seeds,Safflower,6540.00,5488.89,108.75
+10-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,13794.97,765.30
+10-11-2026,Oil Seeds,Soyabean,5708.00,8671.50,3863.54
+10-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7510.91,13.00
+10-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,8499.48,1162.64
+10-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7693.55,245.84
+10-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7698.19,1191.40
+10-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9208.81,259.75
+10-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9198.14,309.28
+10-11-2026,Vegetables,Onion,-,2736.83,12561.00
+10-11-2026,Vegetables,Potato,-,705.50,13504.18
+10-11-2026,Vegetables,Tomato,-,1242.95,18927.54
+11-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2412.78,5062.14
+11-11-2026,Cereals,Barley(Jau),2150.00,2839.43,60.75
+11-11-2026,Cereals,Jowar(Sorghum),4023.00,4145.32,998.15
+11-11-2026,Cereals,Maize,2410.00,2719.29,10039.60
+11-11-2026,Cereals,Paddy(Common),2441.00,3403.34,45173.67
+11-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2513.05,4362.30
+11-11-2026,Cereals,Ragi(Finger Millet),5205.00,3636.62,38.25
+11-11-2026,Cereals,Wheat,2585.00,2522.16,22489.83
+11-11-2026,Fibre Crops,Cotton,8267.00,-,-
+11-11-2026,Fibre Crops,Jute,5650.00,334.31,16.79
+11-11-2026,Oil Seeds,Copra,12100.00,13672.54,1.57
+11-11-2026,Oil Seeds,Groundnut,7517.00,7716.86,4523.17
+11-11-2026,Oil Seeds,Mustard,6200.00,9220.36,1574.12
+11-11-2026,Oil Seeds,Safflower,6540.00,5638.82,80.60
+11-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,13900.98,719.03
+11-11-2026,Oil Seeds,Soyabean,5708.00,8936.04,5843.00
+11-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7691.29,9.10
+11-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,8454.49,900.45
+11-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7673.79,247.10
+11-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7536.03,1003.50
+11-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9315.86,256.71
+11-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9040.51,302.31
+11-11-2026,Vegetables,Onion,-,2708.92,10740.52
+11-11-2026,Vegetables,Potato,-,705.47,12573.34
+11-11-2026,Vegetables,Tomato,-,1286.16,21800.74
+12-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2442.33,5885.15
+12-11-2026,Cereals,Barley(Jau),2150.00,2832.46,72.85
+12-11-2026,Cereals,Jowar(Sorghum),4023.00,4135.60,1287.45
+12-11-2026,Cereals,Maize,2410.00,2670.43,9482.45
+12-11-2026,Cereals,Paddy(Common),2441.00,3371.25,63145.60
+12-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2532.37,2962.70
+12-11-2026,Cereals,Ragi(Finger Millet),5205.00,3627.34,30.82
+12-11-2026,Cereals,Wheat,2585.00,2604.96,28057.76
+12-11-2026,Fibre Crops,Cotton,8267.00,8731.00,13852.97
+12-11-2026,Fibre Crops,Jute,5650.00,-,-
+12-11-2026,Oil Seeds,Copra,12100.00,13856.18,2.25
+12-11-2026,Oil Seeds,Groundnut,7517.00,7796.41,3365.20
+12-11-2026,Oil Seeds,Mustard,6200.00,9072.09,1337.84
+12-11-2026,Oil Seeds,Safflower,6540.00,5719.69,108.75
+12-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,13597.15,607.23
+12-11-2026,Oil Seeds,Soyabean,5708.00,9073.54,8302.45
+12-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,-,-
+12-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,8439.52,899.87
+12-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7510.51,233.40
+12-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7456.02,618.38
+12-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9546.46,364.71
+12-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9029.45,477.34
+12-11-2026,Vegetables,Onion,-,2683.11,9957.47
+12-11-2026,Vegetables,Potato,-,707.71,12573.34
+12-11-2026,Vegetables,Tomato,-,1161.91,19473.67
+13-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2462.59,4827.99
+13-11-2026,Cereals,Barley(Jau),2150.00,-,-
+13-11-2026,Cereals,Jowar(Sorghum),4023.00,4157.34,1094.53
+13-11-2026,Cereals,Maize,2410.00,2703.19,6885.44
+13-11-2026,Cereals,Paddy(Common),2441.00,3295.12,92268.87
+13-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2530.01,3292.15
+13-11-2026,Cereals,Ragi(Finger Millet),5205.00,3607.98,30.58
+13-11-2026,Cereals,Wheat,2585.00,2634.44,34480.20
+13-11-2026,Fibre Crops,Cotton,8267.00,8871.66,21594.70
+13-11-2026,Fibre Crops,Jute,5650.00,344.38,16.99
+13-11-2026,Oil Seeds,Copra,12100.00,13740.55,3.55
+13-11-2026,Oil Seeds,Groundnut,7517.00,7918.42,4099.86
+13-11-2026,Oil Seeds,Mustard,6200.00,9325.36,1473.71
+13-11-2026,Oil Seeds,Safflower,6540.00,-,-
+13-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,13554.96,889.02
+13-11-2026,Oil Seeds,Soyabean,5708.00,8914.13,10922.32
+13-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7244.71,9.10
+13-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,8337.93,842.67
+13-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7462.51,308.02
+13-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7494.60,1242.82
+13-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9518.82,396.03
+13-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9235.47,477.10
+13-11-2026,Vegetables,Onion,-,2771.42,8968.80
+13-11-2026,Vegetables,Potato,-,749.93,12573.34
+13-11-2026,Vegetables,Tomato,-,1122.58,24537.40
+14-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2468.45,4955.96
+14-11-2026,Cereals,Barley(Jau),2150.00,2908.70,95.27
+14-11-2026,Cereals,Jowar(Sorghum),4023.00,4174.74,1039.06
+14-11-2026,Cereals,Maize,2410.00,2674.92,6885.44
+14-11-2026,Cereals,Paddy(Common),2441.00,3274.10,66655.92
+14-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2569.36,3006.77
+14-11-2026,Cereals,Ragi(Finger Millet),5205.00,3550.45,25.47
+14-11-2026,Cereals,Wheat,2585.00,2685.05,16097.93
+14-11-2026,Fibre Crops,Cotton,8267.00,8845.39,21738.12
+14-11-2026,Fibre Crops,Jute,5650.00,-,-
+14-11-2026,Oil Seeds,Copra,12100.00,13205.09,2.30
+14-11-2026,Oil Seeds,Groundnut,7517.00,7764.60,3540.03
+14-11-2026,Oil Seeds,Mustard,6200.00,8997.83,1109.23
+14-11-2026,Oil Seeds,Safflower,6540.00,6054.32,87.60
+14-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,13749.25,908.20
+14-11-2026,Oil Seeds,Soyabean,5708.00,9222.62,11918.14
+14-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7107.61,8.63
+14-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,-,-
+14-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7389.95,451.47
+14-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7370.07,1683.45
+14-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9527.81,260.26
+14-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9061.53,452.63
+14-11-2026,Vegetables,Onion,-,2702.25,7418.09
+14-11-2026,Vegetables,Potato,-,705.48,12573.34
+14-11-2026,Vegetables,Tomato,-,1070.65,22901.16
+15-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2528.29,4329.77
+15-11-2026,Cereals,Barley(Jau),2150.00,2861.91,75.19
+15-11-2026,Cereals,Jowar(Sorghum),4023.00,4147.09,1276.91
+15-11-2026,Cereals,Maize,2410.00,2699.95,8953.29
+15-11-2026,Cereals,Paddy(Common),2441.00,3343.91,62055.65
+15-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2628.17,3179.22
+15-11-2026,Cereals,Ragi(Finger Millet),5205.00,3583.83,24.14
+15-11-2026,Cereals,Wheat,2585.00,2726.81,15733.10
+15-11-2026,Fibre Crops,Cotton,8267.00,8889.07,24645.05
+15-11-2026,Fibre Crops,Jute,5650.00,339.64,11.82
+15-11-2026,Oil Seeds,Copra,12100.00,12956.27,2.03
+15-11-2026,Oil Seeds,Groundnut,7517.00,7576.00,4651.94
+15-11-2026,Oil Seeds,Mustard,6200.00,8816.87,834.11
+15-11-2026,Oil Seeds,Safflower,6540.00,6137.40,108.75
+15-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,14000.18,908.20
+15-11-2026,Oil Seeds,Soyabean,5708.00,8806.14,12701.81
+15-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7173.70,6.80
+15-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,8189.35,719.94
+15-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7417.52,516.51
+15-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7410.86,1541.72
+15-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9655.25,267.45
+15-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9093.50,603.40
+15-11-2026,Vegetables,Onion,-,2699.99,9211.85
+15-11-2026,Vegetables,Potato,-,707.24,15128.87
+15-11-2026,Vegetables,Tomato,-,1104.58,16974.82
+16-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2549.31,3308.24
+16-11-2026,Cereals,Barley(Jau),2150.00,2837.26,69.59
+16-11-2026,Cereals,Jowar(Sorghum),4023.00,4274.86,1364.28
+16-11-2026,Cereals,Maize,2410.00,2790.54,7617.18
+16-11-2026,Cereals,Paddy(Common),2441.00,3380.47,47112.16
+16-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2668.65,2031.72
+16-11-2026,Cereals,Ragi(Finger Millet),5205.00,3584.78,23.03
+16-11-2026,Cereals,Wheat,2585.00,2720.10,19060.70
+16-11-2026,Fibre Crops,Cotton,8267.00,8934.32,27287.39
+16-11-2026,Fibre Crops,Jute,5650.00,330.13,11.11
+16-11-2026,Oil Seeds,Copra,12100.00,13041.22,1.42
+16-11-2026,Oil Seeds,Groundnut,7517.00,7651.29,7014.56
+16-11-2026,Oil Seeds,Mustard,6200.00,8750.33,791.15
+16-11-2026,Oil Seeds,Safflower,6540.00,6284.58,71.40
+16-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,14143.76,887.59
+16-11-2026,Oil Seeds,Soyabean,5708.00,8943.61,14843.93
+16-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,-,-
+16-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,8033.36,1101.38
+16-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7740.29,422.45
+16-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7346.23,1327.83
+16-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9685.38,231.52
+16-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9186.65,656.49
+16-11-2026,Vegetables,Onion,-,2395.06,8510.22
+16-11-2026,Vegetables,Potato,-,723.72,17506.51
+16-11-2026,Vegetables,Tomato,-,1165.32,14877.17
+17-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2513.10,3310.38
+17-11-2026,Cereals,Barley(Jau),2150.00,2774.60,76.77
+17-11-2026,Cereals,Jowar(Sorghum),4023.00,4231.90,1337.20
+17-11-2026,Cereals,Maize,2410.00,2764.80,8411.91
+17-11-2026,Cereals,Paddy(Common),2441.00,3362.82,57641.34
+17-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2701.62,1605.94
+17-11-2026,Cereals,Ragi(Finger Millet),5205.00,-,-
+17-11-2026,Cereals,Wheat,2585.00,2760.55,19357.03
+17-11-2026,Fibre Crops,Cotton,8267.00,8902.00,25508.85
+17-11-2026,Fibre Crops,Jute,5650.00,334.69,13.25
+17-11-2026,Oil Seeds,Copra,12100.00,13411.59,1.59
+17-11-2026,Oil Seeds,Groundnut,7517.00,7523.41,6785.97
+17-11-2026,Oil Seeds,Mustard,6200.00,8920.15,708.46
+17-11-2026,Oil Seeds,Safflower,6540.00,6104.84,84.43
+17-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,14628.45,780.51
+17-11-2026,Oil Seeds,Soyabean,5708.00,8343.13,14101.24
+17-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,-,-
+17-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,7931.18,949.24
+17-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7788.98,436.62
+17-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7427.02,1518.54
+17-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9781.47,204.13
+17-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9337.68,762.57
+17-11-2026,Vegetables,Onion,-,2397.94,10481.59
+17-11-2026,Vegetables,Potato,-,737.05,18799.16
+17-11-2026,Vegetables,Tomato,-,1212.77,19661.27
+18-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2446.07,3559.10
+18-11-2026,Cereals,Barley(Jau),2150.00,2811.49,78.80
+18-11-2026,Cereals,Jowar(Sorghum),4023.00,4201.97,928.41
+18-11-2026,Cereals,Maize,2410.00,2803.13,10560.98
+18-11-2026,Cereals,Paddy(Common),2441.00,3267.60,63169.72
+18-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2768.93,1528.73
+18-11-2026,Cereals,Ragi(Finger Millet),5205.00,3550.94,23.52
+18-11-2026,Cereals,Wheat,2585.00,2752.47,14742.25
+18-11-2026,Fibre Crops,Cotton,8267.00,8715.09,19076.96
+18-11-2026,Fibre Crops,Jute,5650.00,338.29,15.43
+18-11-2026,Oil Seeds,Copra,12100.00,13507.88,1.82
+18-11-2026,Oil Seeds,Groundnut,7517.00,7567.77,5899.94
+18-11-2026,Oil Seeds,Mustard,6200.00,9411.07,1289.15
+18-11-2026,Oil Seeds,Safflower,6540.00,6223.40,52.77
+18-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,15100.72,710.27
+18-11-2026,Oil Seeds,Soyabean,5708.00,8132.16,18211.32
+18-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,6906.48,4.73
+18-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,8116.64,899.06
+18-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7729.48,591.82
+18-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7586.18,1195.79
+18-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9576.65,264.91
+18-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9415.30,815.80
+18-11-2026,Vegetables,Onion,-,2386.02,11696.91
+18-11-2026,Vegetables,Potato,-,802.99,18386.17
+18-11-2026,Vegetables,Tomato,-,1221.27,16178.65
+19-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2454.76,4156.35
+19-11-2026,Cereals,Barley(Jau),2150.00,2770.06,63.14
+19-11-2026,Cereals,Jowar(Sorghum),4023.00,4172.85,1171.28
+19-11-2026,Cereals,Maize,2410.00,2774.66,11563.87
+19-11-2026,Cereals,Paddy(Common),2441.00,3192.83,80306.65
+19-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2782.31,1660.86
+19-11-2026,Cereals,Ragi(Finger Millet),5205.00,3615.67,18.85
+19-11-2026,Cereals,Wheat,2585.00,2764.13,13614.07
+19-11-2026,Fibre Crops,Cotton,8267.00,8958.37,15278.35
+19-11-2026,Fibre Crops,Jute,5650.00,335.86,19.08
+19-11-2026,Oil Seeds,Copra,12100.00,13183.90,1.78
+19-11-2026,Oil Seeds,Groundnut,7517.00,7580.46,7624.71
+19-11-2026,Oil Seeds,Mustard,6200.00,9386.56,1137.14
+19-11-2026,Oil Seeds,Safflower,6540.00,6343.36,41.72
+19-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,14909.79,572.00
+19-11-2026,Oil Seeds,Soyabean,5708.00,7984.19,19986.65
+19-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,6969.53,7.02
+19-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,8083.89,732.20
+19-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7697.90,794.33
+19-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7520.45,1149.79
+19-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9648.60,326.58
+19-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9321.81,587.81
+19-11-2026,Vegetables,Onion,-,2341.08,13045.47
+19-11-2026,Vegetables,Potato,-,786.24,17790.15
+19-11-2026,Vegetables,Tomato,-,1182.81,17169.54
+20-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2507.27,3603.20
+20-11-2026,Cereals,Barley(Jau),2150.00,2755.94,76.37
+20-11-2026,Cereals,Jowar(Sorghum),4023.00,4159.48,1214.26
+20-11-2026,Cereals,Maize,2410.00,2738.86,8866.22
+20-11-2026,Cereals,Paddy(Common),2441.00,3137.06,86145.37
+20-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2798.13,1460.30
+20-11-2026,Cereals,Ragi(Finger Millet),5205.00,3616.20,15.04
+20-11-2026,Cereals,Wheat,2585.00,2701.99,16042.47
+20-11-2026,Fibre Crops,Cotton,8267.00,9037.84,28720.62
+20-11-2026,Fibre Crops,Jute,5650.00,337.35,24.14
+20-11-2026,Oil Seeds,Copra,12100.00,13552.24,1.90
+20-11-2026,Oil Seeds,Groundnut,7517.00,7630.19,12160.09
+20-11-2026,Oil Seeds,Mustard,6200.00,9290.77,1114.18
+20-11-2026,Oil Seeds,Safflower,6540.00,6118.52,49.26
+20-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,14602.11,428.71
+20-11-2026,Oil Seeds,Soyabean,5708.00,7689.83,21426.17
+20-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,6840.98,7.39
+20-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,8050.50,741.74
+20-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7677.08,880.58
+20-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7624.05,1198.10
+20-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9593.17,209.23
+20-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9337.38,541.57
+20-11-2026,Vegetables,Onion,-,2644.55,17016.85
+20-11-2026,Vegetables,Potato,-,707.49,20522.33
+20-11-2026,Vegetables,Tomato,-,1113.12,15354.45
+21-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2518.30,3901.91
+21-11-2026,Cereals,Barley(Jau),2150.00,2740.97,102.93
+21-11-2026,Cereals,Jowar(Sorghum),4023.00,4114.32,1091.33
+21-11-2026,Cereals,Maize,2410.00,2724.21,8770.11
+21-11-2026,Cereals,Paddy(Common),2441.00,3036.57,81984.10
+21-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2799.45,1478.49
+21-11-2026,Cereals,Ragi(Finger Millet),5205.00,3617.21,15.59
+21-11-2026,Cereals,Wheat,2585.00,2688.92,18034.37
+21-11-2026,Fibre Crops,Cotton,8267.00,9139.34,25384.33
+21-11-2026,Fibre Crops,Jute,5650.00,340.90,23.18
+21-11-2026,Oil Seeds,Copra,12100.00,13665.18,1.89
+21-11-2026,Oil Seeds,Groundnut,7517.00,7746.51,10656.08
+21-11-2026,Oil Seeds,Mustard,6200.00,9194.49,1424.89
+21-11-2026,Oil Seeds,Safflower,6540.00,6140.96,81.45
+21-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,15433.63,347.96
+21-11-2026,Oil Seeds,Soyabean,5708.00,7541.90,21426.17
+21-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7070.33,8.09
+21-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,8048.32,1037.75
+21-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7570.29,807.05
+21-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7669.37,1118.29
+21-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9530.74,225.48
+21-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9216.26,587.50
+21-11-2026,Vegetables,Onion,-,2767.77,15790.32
+21-11-2026,Vegetables,Potato,-,648.29,22367.46
+21-11-2026,Vegetables,Tomato,-,1078.29,13810.64
+22-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2518.04,5439.65
+22-11-2026,Cereals,Barley(Jau),2150.00,2780.74,100.18
+22-11-2026,Cereals,Jowar(Sorghum),4023.00,4149.06,817.38
+22-11-2026,Cereals,Maize,2410.00,2679.56,11359.98
+22-11-2026,Cereals,Paddy(Common),2441.00,3035.66,101997.82
+22-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2769.10,1798.19
+22-11-2026,Cereals,Ragi(Finger Millet),5205.00,3640.64,13.03
+22-11-2026,Cereals,Wheat,2585.00,2699.86,15777.99
+22-11-2026,Fibre Crops,Cotton,8267.00,9124.41,22004.93
+22-11-2026,Fibre Crops,Jute,5650.00,335.60,28.98
+22-11-2026,Oil Seeds,Copra,12100.00,14070.66,2.07
+22-11-2026,Oil Seeds,Groundnut,7517.00,7644.56,13488.39
+22-11-2026,Oil Seeds,Mustard,6200.00,9051.70,1046.38
+22-11-2026,Oil Seeds,Safflower,6540.00,-,-
+22-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,15010.91,404.13
+22-11-2026,Oil Seeds,Soyabean,5708.00,7205.24,16847.64
+22-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,-,-
+22-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,7927.49,1139.61
+22-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7618.17,685.53
+22-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7721.13,1127.25
+22-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9494.12,144.69
+22-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9092.19,584.04
+22-11-2026,Vegetables,Onion,-,2743.77,14204.34
+22-11-2026,Vegetables,Potato,-,636.92,22228.42
+22-11-2026,Vegetables,Tomato,-,1125.13,17007.63
+23-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2565.66,6131.98
+23-11-2026,Cereals,Barley(Jau),2150.00,2857.94,96.53
+23-11-2026,Cereals,Jowar(Sorghum),4023.00,4115.11,637.09
+23-11-2026,Cereals,Maize,2410.00,2680.35,10383.39
+23-11-2026,Cereals,Paddy(Common),2441.00,3064.42,103777.77
+23-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2751.52,1357.37
+23-11-2026,Cereals,Ragi(Finger Millet),5205.00,3668.02,17.13
+23-11-2026,Cereals,Wheat,2585.00,2728.60,16277.35
+23-11-2026,Fibre Crops,Cotton,8267.00,9087.22,18814.45
+23-11-2026,Fibre Crops,Jute,5650.00,-,-
+23-11-2026,Oil Seeds,Copra,12100.00,13594.86,1.75
+23-11-2026,Oil Seeds,Groundnut,7517.00,7398.61,13347.96
+23-11-2026,Oil Seeds,Mustard,6200.00,9015.44,1095.19
+23-11-2026,Oil Seeds,Safflower,6540.00,6221.75,78.08
+23-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,14400.31,378.94
+23-11-2026,Oil Seeds,Soyabean,5708.00,6944.75,19092.93
+23-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7373.46,6.16
+23-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,7889.40,1127.49
+23-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7470.43,810.73
+23-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7622.20,1280.30
+23-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9732.46,148.11
+23-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9030.08,727.82
+23-11-2026,Vegetables,Onion,-,2932.59,14899.62
+23-11-2026,Vegetables,Potato,-,608.20,24096.24
+23-11-2026,Vegetables,Tomato,-,1202.61,14645.24
+24-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2597.67,7408.18
+24-11-2026,Cereals,Barley(Jau),2150.00,2889.38,113.15
+24-11-2026,Cereals,Jowar(Sorghum),4023.00,4055.00,706.18
+24-11-2026,Cereals,Maize,2410.00,2666.50,12392.31
+24-11-2026,Cereals,Paddy(Common),2441.00,3115.63,116823.48
+24-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2731.46,1361.54
+24-11-2026,Cereals,Ragi(Finger Millet),5205.00,3597.76,22.29
+24-11-2026,Cereals,Wheat,2585.00,2742.87,16084.83
+24-11-2026,Fibre Crops,Cotton,8267.00,9191.19,16617.98
+24-11-2026,Fibre Crops,Jute,5650.00,330.74,33.62
+24-11-2026,Oil Seeds,Copra,12100.00,-,-
+24-11-2026,Oil Seeds,Groundnut,7517.00,7428.52,11638.71
+24-11-2026,Oil Seeds,Mustard,6200.00,9224.77,1196.60
+24-11-2026,Oil Seeds,Safflower,6540.00,6318.59,53.31
+24-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,13803.80,229.31
+24-11-2026,Oil Seeds,Soyabean,5708.00,6835.97,15254.20
+24-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7443.58,4.81
+24-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,7791.69,1064.18
+24-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7678.21,1120.52
+24-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,7899.33,1147.84
+24-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9682.58,164.10
+24-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9279.78,815.16
+24-11-2026,Vegetables,Onion,-,2840.79,13157.60
+24-11-2026,Vegetables,Potato,-,655.90,29849.14
+24-11-2026,Vegetables,Tomato,-,1186.69,11922.35
+25-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2588.46,8102.98
+25-11-2026,Cereals,Barley(Jau),2150.00,2890.45,106.09
+25-11-2026,Cereals,Jowar(Sorghum),4023.00,4069.35,572.66
+25-11-2026,Cereals,Maize,2410.00,2692.78,15391.50
+25-11-2026,Cereals,Paddy(Common),2441.00,3069.21,131084.82
+25-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2704.83,2241.31
+25-11-2026,Cereals,Ragi(Finger Millet),5205.00,3631.86,16.15
+25-11-2026,Cereals,Wheat,2585.00,2766.29,23703.93
+25-11-2026,Fibre Crops,Cotton,8267.00,9154.29,14452.56
+25-11-2026,Fibre Crops,Jute,5650.00,-,-
+25-11-2026,Oil Seeds,Copra,12100.00,13832.01,2.17
+25-11-2026,Oil Seeds,Groundnut,7517.00,7548.84,10484.96
+25-11-2026,Oil Seeds,Mustard,6200.00,8858.53,1558.16
+25-11-2026,Oil Seeds,Safflower,6540.00,6452.75,34.06
+25-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,14297.06,284.83
+25-11-2026,Oil Seeds,Soyabean,5708.00,7239.04,13903.80
+25-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7331.20,6.87
+25-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,7577.94,854.49
+25-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7578.89,873.69
+25-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,8172.45,909.79
+25-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9564.58,167.15
+25-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9276.52,696.94
+25-11-2026,Vegetables,Onion,-,2743.24,21311.03
+25-11-2026,Vegetables,Potato,-,626.12,34019.98
+25-11-2026,Vegetables,Tomato,-,1191.56,9207.90
+26-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2579.37,6676.53
+26-11-2026,Cereals,Barley(Jau),2150.00,2892.70,67.03
+26-11-2026,Cereals,Jowar(Sorghum),4023.00,3999.52,618.76
+26-11-2026,Cereals,Maize,2410.00,2659.48,83251.17
+26-11-2026,Cereals,Paddy(Common),2441.00,3140.37,139037.91
+26-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2804.12,6908.04
+26-11-2026,Cereals,Ragi(Finger Millet),5205.00,3486.47,134.40
+26-11-2026,Cereals,Wheat,2585.00,2803.31,30001.19
+26-11-2026,Fibre Crops,Cotton,8267.00,9126.31,24147.05
+26-11-2026,Fibre Crops,Jute,5650.00,-,-
+26-11-2026,Oil Seeds,Copra,12100.00,15787.96,11.13
+26-11-2026,Oil Seeds,Groundnut,7517.00,7491.22,7348.08
+26-11-2026,Oil Seeds,Mustard,6200.00,9032.56,2145.35
+26-11-2026,Oil Seeds,Safflower,6540.00,6669.02,15.30
+26-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,14339.81,473.73
+26-11-2026,Oil Seeds,Soyabean,5708.00,7391.03,36252.98
+26-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,8119.60,46.00
+26-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,7331.75,2265.26
+26-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7667.86,1889.08
+26-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,8449.06,698.85
+26-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,8037.37,475.68
+26-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9335.17,1452.12
+26-11-2026,Vegetables,Onion,-,3865.91,19040.64
+26-11-2026,Vegetables,Potato,-,634.22,41710.59
+26-11-2026,Vegetables,Tomato,-,1772.27,7436.15
+27-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2552.89,6161.15
+27-11-2026,Cereals,Barley(Jau),2150.00,2642.19,174.45
+27-11-2026,Cereals,Jowar(Sorghum),4023.00,3968.06,921.90
+27-11-2026,Cereals,Maize,2410.00,2598.02,76012.74
+27-11-2026,Cereals,Paddy(Common),2441.00,3192.59,147001.37
+27-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2827.77,5330.52
+27-11-2026,Cereals,Ragi(Finger Millet),5205.00,5510.00,0.30
+27-11-2026,Cereals,Wheat,2585.00,2774.24,31726.71
+27-11-2026,Fibre Crops,Cotton,8267.00,9093.89,22569.45
+27-11-2026,Fibre Crops,Jute,5650.00,325.00,30.77
+27-11-2026,Oil Seeds,Copra,12100.00,17411.35,4.23
+27-11-2026,Oil Seeds,Groundnut,7517.00,7276.29,7679.04
+27-11-2026,Oil Seeds,Mustard,6200.00,9144.68,2357.12
+27-11-2026,Oil Seeds,Safflower,6540.00,-,-
+27-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,14505.69,452.54
+27-11-2026,Oil Seeds,Soyabean,5708.00,7427.08,35656.10
+27-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,-,-
+27-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,7243.95,2679.13
+27-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7374.74,1982.46
+27-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,8055.29,885.82
+27-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,7872.52,520.32
+27-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9466.74,1267.46
+27-11-2026,Vegetables,Onion,-,2840.28,21335.18
+27-11-2026,Vegetables,Potato,-,638.75,45337.79
+27-11-2026,Vegetables,Tomato,-,1758.36,7797.69
+28-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2561.84,6627.29
+28-11-2026,Cereals,Barley(Jau),2150.00,2863.08,126.61
+28-11-2026,Cereals,Jowar(Sorghum),4023.00,4012.56,545.71
+28-11-2026,Cereals,Maize,2410.00,2689.82,22951.47
+28-11-2026,Cereals,Paddy(Common),2441.00,3098.05,127729.05
+28-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2734.34,2674.18
+28-11-2026,Cereals,Ragi(Finger Millet),5205.00,3564.58,15.30
+28-11-2026,Cereals,Wheat,2585.00,2718.33,20242.57
+28-11-2026,Fibre Crops,Cotton,8267.00,9121.52,17262.67
+28-11-2026,Fibre Crops,Jute,5650.00,-,-
+28-11-2026,Oil Seeds,Copra,12100.00,13727.27,2.20
+28-11-2026,Oil Seeds,Groundnut,7517.00,7371.75,8191.15
+28-11-2026,Oil Seeds,Mustard,6200.00,9069.89,1374.13
+28-11-2026,Oil Seeds,Safflower,6540.00,6597.27,43.50
+28-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,13784.19,363.28
+28-11-2026,Oil Seeds,Soyabean,5708.00,7485.68,8570.47
+28-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,7600.00,5.20
+28-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,7591.08,864.05
+28-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7675.34,778.00
+28-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,8101.40,673.38
+28-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9721.22,243.97
+28-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9487.27,905.16
+28-11-2026,Vegetables,Onion,-,2733.12,24726.97
+28-11-2026,Vegetables,Potato,-,642.91,41911.14
+28-11-2026,Vegetables,Tomato,-,1375.58,9814.96
+29-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2542.31,9268.78
+29-11-2026,Cereals,Barley(Jau),2150.00,2893.16,134.25
+29-11-2026,Cereals,Jowar(Sorghum),4023.00,4002.25,896.15
+29-11-2026,Cereals,Maize,2410.00,2689.25,25697.46
+29-11-2026,Cereals,Paddy(Common),2441.00,3121.74,124945.44
+29-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2753.89,3004.79
+29-11-2026,Cereals,Ragi(Finger Millet),5205.00,3540.30,16.62
+29-11-2026,Cereals,Wheat,2585.00,2732.86,20328.53
+29-11-2026,Fibre Crops,Cotton,8267.00,9013.74,15615.09
+29-11-2026,Fibre Crops,Jute,5650.00,315.95,29.41
+29-11-2026,Oil Seeds,Copra,12100.00,13410.42,1.90
+29-11-2026,Oil Seeds,Groundnut,7517.00,7455.85,6966.54
+29-11-2026,Oil Seeds,Mustard,6200.00,8996.53,1148.63
+29-11-2026,Oil Seeds,Safflower,6540.00,-,-
+29-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,13560.13,629.32
+29-11-2026,Oil Seeds,Soyabean,5708.00,7707.93,10750.26
+29-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,-,-
+29-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,7775.61,517.53
+29-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7741.20,850.44
+29-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,8091.21,620.27
+29-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9851.56,221.80
+29-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9602.44,1005.55
+29-11-2026,Vegetables,Onion,-,2952.63,28345.84
+29-11-2026,Vegetables,Potato,-,615.13,40404.02
+29-11-2026,Vegetables,Tomato,-,1502.72,9461.40
+30-11-2026,Cereals,Bajra(Pearl Millet/Cumbu),2900.00,2526.74,6609.25
+30-11-2026,Cereals,Barley(Jau),2150.00,2827.47,166.33
+30-11-2026,Cereals,Jowar(Sorghum),4023.00,4047.28,713.00
+30-11-2026,Cereals,Maize,2410.00,2715.53,23498.43
+30-11-2026,Cereals,Paddy(Common),2441.00,3097.95,124257.63
+30-11-2026,Cereals,Paddy(Fine/Superfine/Grade A),2461.00,2702.25,2819.05
+30-11-2026,Cereals,Ragi(Finger Millet),5205.00,3606.06,16.39
+30-11-2026,Cereals,Wheat,2585.00,2674.64,17237.44
+30-11-2026,Fibre Crops,Cotton,8267.00,9098.66,17360.36
+30-11-2026,Fibre Crops,Jute,5650.00,333.34,22.75
+30-11-2026,Oil Seeds,Copra,12100.00,13639.08,2.02
+30-11-2026,Oil Seeds,Groundnut,7517.00,7271.75,8965.36
+30-11-2026,Oil Seeds,Mustard,6200.00,9073.43,1118.77
+30-11-2026,Oil Seeds,Safflower,6540.00,6525.73,45.68
+30-11-2026,Oil Seeds,"Sesamum(Sesame,Gingelly,Til)",10346.00,12772.49,319.40
+30-11-2026,Oil Seeds,Soyabean,5708.00,7314.22,8300.51
+30-11-2026,Oil Seeds,Sunflower/Sunflower Seed,8343.00,-,-
+30-11-2026,Pulses,Bengal Gram(Gram)(Whole),5875.00,7570.02,794.10
+30-11-2026,Pulses,Black Gram(Urd Beans)(Whole),8200.00,7600.83,683.31
+30-11-2026,Pulses,Green Gram(Moong)(Whole),8780.00,8036.69,659.02
+30-11-2026,Pulses,Lentil(Masur)(Whole),7000.00,9716.95,298.56
+30-11-2026,Pulses,Red gram/Arhar/Tur(whole),8450.00,9757.51,809.80
+30-11-2026,Vegetables,Onion,-,2638.07,26443.09
+30-11-2026,Vegetables,Potato,-,644.71,38741.06
+30-11-2026,Vegetables,Tomato,-,1415.41,9975.19

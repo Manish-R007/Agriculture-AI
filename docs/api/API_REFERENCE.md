@@ -56,10 +56,11 @@ Interactive OpenAPI Docs: `http://localhost:8000/docs`
 - `POST /api/equipment/`, `POST /api/equipment/{id}/images`, `GET /api/equipment/`, `DELETE /api/equipment/{id}`
 
 ## Market Intelligence & ML (`/api/market`)
-- `GET /api/market/prices` — Stored real mandi prices + `latest_updated_at`
+- `GET /api/market/prices` — Stored market records (price, MSP, arrivals, source, date) + `latest_updated_at`
 - `POST /api/market/sync` — Sync from `data.gov.in` Agmarknet API
-- `POST /api/market/import-csv` — Import official Agmarknet CSV
-- `GET /api/market/predict` — Scikit-learn forecast + demand analysis
+- `POST /api/market/import-csv` — Import dated Agmarknet or commodity price/arrival CSV records; repeat uploads update matching rows
+- `GET /api/market/predict` — Per-crop price, arrival, and source-provided demand forecasts; optional expected-price comparison; platform bid-count forecast; chronological baseline metrics
+- `POST /api/market/recommend` — Rank named markets by forecast price minus farmer-provided or imported transport cost per quintal; returns an unavailable reason if location, price history, or cost data is missing
 
 ## AI & ElevenLabs Voice (`/api/ai`, `/api/voice`)
 - `POST /api/ai/chat`, `GET /api/ai/conversations`, `GET /api/ai/conversations/{id}`, `DELETE /api/ai/conversations/{id}`

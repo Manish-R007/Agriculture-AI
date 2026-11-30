@@ -65,7 +65,8 @@ export const equipmentService = {
 };
 
 export const marketService = {
-  prices: (params) => api.get('/api/market/prices', { params }).then((r) => r.data),
+  prices: (params) =>
+    api.get('/api/market/prices', { params: { limit: 2000, ...params } }).then((r) => r.data),
   sync: (params) => api.post('/api/market/sync', null, { params }).then((r) => r.data),
   importCsv: (file) => {
     const fd = new FormData();
@@ -76,10 +77,17 @@ export const marketService = {
       })
       .then((r) => r.data);
   },
-  predict: (crop_name, days_ahead = 7) =>
+  predict: (crop_name, days_ahead = 7, expected_price) =>
     api
-      .get('/api/market/predict', { params: { crop_name, days_ahead } })
+      .get('/api/market/predict', {
+        params: {
+          crop_name,
+          days_ahead,
+          ...(expected_price != null ? { expected_price } : {}),
+        },
+      })
       .then((r) => r.data),
+  recommend: (data) => api.post('/api/market/recommend', data).then((r) => r.data),
 };
 
 export const aiService = {

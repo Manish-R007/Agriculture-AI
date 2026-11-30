@@ -7,6 +7,8 @@ NEVER fabricates or hardcodes market prices.
 
 import csv
 import io
+import math
+import re
 from datetime import datetime, timezone
 from typing import Optional
 import httpx
@@ -24,7 +26,8 @@ def _parse_float(val) -> Optional[float]:
     try:
         if val is None or str(val).strip() == "":
             return None
-        return float(str(val).replace(",", "").strip())
+        parsed = float(str(val).replace(",", "").strip())
+        return parsed if math.isfinite(parsed) else None
     except Exception:
         return None
 
@@ -107,6 +110,9 @@ async def sync_agmarknet_from_datagov(
             min_price=min_p,
             max_price=max_p,
             modal_price=modal_p,
+            arrival_metric_tonnes=_parse_float(
+                rec.get("arrival") or rec.get("arrival_quantity") or rec.get("arrivals")
+            ),
             unit="quintal",
             source="data.gov.in (Agmarknet)",
             source_url=DATA_GOV_URL,
@@ -126,7 +132,7 @@ async def sync_agmarknet_from_datagov(
 
 
 async def import_agmarknet_csv_bytes(csv_bytes: bytes, source_label: str = "Agmarknet CSV") -> dict:
-    """Import real agricultural market data from an official Agmarknet/eNAM CSV file."""
+    """Import Agmarknet records or commodity-level price/arrival CSV exports."""
     text = csv_bytes.decode("utf-8-sig", errors="replace")
     reader = csv.DictReader(io.StringIO(text))
     if not reader.fieldnames:
@@ -135,66 +141,177 @@ async def import_agmarknet_csv_bytes(csv_bytes: bytes, source_label: str = "Agma
     # Normalize header keys lowercase
     now = datetime.now(timezone.utc)
     inserted = 0
+    updated = 0
+    skipped = 0
+    synthetic_rows = 0
+    collection = MarketPrice.get_motor_collection()
+
+    def normalized_row(raw_row):
+        return {
+            re.sub(r"[^a-z0-9]+", " ", key.lower()).strip(): (value or "").strip()
+            for key, value in raw_row.items()
+            if key
+        }
+
+    def first_value(row, *keys):
+        for key in keys:
+            value = row.get(key)
+            if value not in (None, ""):
+                return value
+        return None
+
     for raw_row in reader:
-        row = {k.strip().lower(): (v or "").strip() for k, v in raw_row.items() if k}
-        crop = row.get("commodity") or row.get("crop_name") or row.get("crop")
+        row = normalized_row(raw_row)
+        crop = first_value(row, "commodity", "crop name", "crop")
         if not crop:
-            continue
-        modal_p = _parse_float(
-            row.get("modal_price")
-            or row.get("modal price")
-            or row.get("modal price (rs./quintal)")
-            or row.get("modal_x0020_price")
-            or row.get("modal")
-        )
-        min_p = _parse_float(
-            row.get("min_price")
-            or row.get("min price")
-            or row.get("min price (rs./quintal)")
-            or row.get("min_x0020_price")
-            or row.get("min")
-        )
-        max_p = _parse_float(
-            row.get("max_price")
-            or row.get("max price")
-            or row.get("max price (rs./quintal)")
-            or row.get("max_x0020_price")
-            or row.get("max")
-        )
-        if modal_p is None and min_p is None and max_p is None:
+            skipped += 1
             continue
 
-        mp = MarketPrice(
-            crop_name=crop,
-            market_name=row.get("market") or row.get("market_name") or row.get("market name") or None,
-            district=row.get("district") or None,
-            state=row.get("state") or "Karnataka",
-            min_price=min_p,
-            max_price=max_p,
-            modal_price=modal_p or ((min_p + max_p) / 2 if min_p and max_p else min_p or max_p),
-            unit=row.get("unit") or "quintal",
-            source=source_label,
-            fetched_at=now,
-            price_date=_parse_date(
-                row.get("arrival_date")
-                or row.get("arrival date")
-                or row.get("price_date")
-                or row.get("price date")
-                or ""
+        # Keep a source's direct price separate from min/max/modal prices.
+        modal_raw = first_value(row, "modal price", "modal price rs quintal", "modal")
+        min_raw = first_value(row, "min price", "min price rs quintal", "min")
+        max_raw = first_value(row, "max price", "max price rs quintal", "max")
+        direct_price_raw = first_value(
+            row,
+            "price",
+            "national aggregate price",
+            "national price",
+            "market price",
+        ) or next(
+            (
+                value
+                for key, value in row.items()
+                if (key.startswith("price ") or key.endswith(" aggregate price"))
+                and "msp" not in key
+                and not key.startswith(("min ", "max ", "modal "))
+                and value
             ),
+            None,
         )
-        await mp.insert()
-        inserted += 1
+        msp_raw = next((value for key, value in row.items() if "msp" in key and value), None)
+        arrival_raw = first_value(
+            row,
+            "arrival qty",
+            "arrival quantity",
+            "national arrival qty mt",
+            "national arrival qty",
+            "arrival qty mt",
+            "arrivals",
+            "arrival",
+        ) or next(
+            (value for key, value in row.items() if "arrival" in key and "date" not in key and value),
+            None,
+        )
+        modal_p = _parse_float(modal_raw)
+        min_p = _parse_float(min_raw)
+        max_p = _parse_float(max_raw)
+        direct_price = _parse_float(direct_price_raw)
+        msp_price = _parse_float(msp_raw)
+        arrival = _parse_float(arrival_raw)
+        demand = _parse_float(first_value(
+            row,
+            "demand qty quintal",
+            "demand quantity quintal",
+            "demand qty",
+            "demand quantity",
+        ))
+        transport_cost = _parse_float(first_value(
+            row,
+            "transport cost per quintal inr",
+            "transport cost per quintal",
+            "transport cost",
+        ))
+        if (
+            modal_p is None
+            and min_p is None
+            and max_p is None
+            and direct_price is None
+            and arrival is None
+            and msp_price is None
+            and demand is None
+        ):
+            skipped += 1
+            continue
+
+        price_date = _parse_date(
+            first_value(row, "arrival date", "date", "price date") or ""
+        )
+        if price_date is None:
+            skipped += 1
+            continue
+
+        market_name = first_value(row, "market", "market name")
+        district = row.get("district") or None
+        state = row.get("state") or None
+        unit_raw = row.get("unit") or "quintal"
+        unit = "quintal" if "quintal" in unit_raw.lower() else unit_raw
+        commodity_group = first_value(row, "commodity group")
+        if not modal_p and min_p is not None and max_p is not None:
+            modal_p = (min_p + max_p) / 2
+        row_origin = (row.get("data origin") or "").lower()
+        row_source = (
+            "Synthetic demo data (not real market data)"
+            if "synthetic_demo" in row_origin
+            else source_label
+        )
+        if "synthetic_demo" in row_origin:
+            synthetic_rows += 1
+        document = {
+            "crop_name": crop,
+            "commodity_group": commodity_group,
+            "market_name": market_name,
+            "district": district,
+            # A blank location in the supplied commodity series means unknown,
+            # not the old schema's default state of Karnataka.
+            "state": state,
+            "min_price": min_p,
+            "max_price": max_p,
+            "modal_price": modal_p,
+            "price": direct_price,
+            "msp_price": msp_price,
+            "arrival_metric_tonnes": arrival,
+            "demand_metric": demand,
+            "transport_cost_per_quintal_inr": transport_cost,
+            "unit": unit,
+            "source": row_source,
+            "fetched_at": now,
+            "price_date": price_date,
+        }
+        selector = {
+            "crop_name": crop,
+            "price_date": price_date,
+            "source": row_source,
+            "market_name": market_name,
+            "district": district,
+            "state": state,
+        }
+        result = await collection.update_one(
+            selector,
+            {"$set": document},
+            upsert=True,
+        )
+        if result.upserted_id is not None:
+            inserted += 1
+        else:
+            updated += 1
 
     if inserted == 0:
-        raise HTTPException(
-            status_code=400,
-            detail="No valid market price rows found in CSV. Expected columns like commodity/crop_name, modal_price, min_price, max_price, market, district, state.",
-        )
+        if updated == 0:
+            raise HTTPException(
+                status_code=400,
+                detail="No valid dated market rows found. Expected commodity/crop, date, and at least one price or arrival value.",
+            )
 
     return {
         "success": True,
-        "source": source_label,
+        "source": (
+            "Synthetic demo data (not real market data)"
+            if synthetic_rows
+            else source_label
+        ),
+        "synthetic_records": synthetic_rows,
         "records_saved": inserted,
+        "records_updated": updated,
+        "records_skipped": skipped,
         "fetched_at": now.isoformat(),
     }

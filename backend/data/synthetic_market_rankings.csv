@@ -1,0 +1,25 @@
+crop,market,predicted_average_price_inr_per_quintal,synthetic_transport_cost_inr_per_quintal,predicted_net_price_inr_per_quintal,forecast_method,is_synthetic,rank
+Bajra(Pearl Millet/Cumbu),Demo Mandi Central (Synthetic),2386.03,65.0,2321.03,last observed,True,1
+Bajra(Pearl Millet/Cumbu),Demo Mandi North (Synthetic),2355.8,110.0,2245.8,7-observation mean,True,2
+Bajra(Pearl Millet/Cumbu),Demo Mandi South (Synthetic),2257.95,20.0,2237.95,7-observation mean,True,3
+Bajra(Pearl Millet/Cumbu),Demo Mandi West (Synthetic),2242.51,35.0,2207.51,7-observation mean,True,4
+Maize,Demo Mandi Central (Synthetic),2708.18,65.0,2643.18,Ridge Regression,True,1
+Maize,Demo Mandi South (Synthetic),2590.33,20.0,2570.33,last observed,True,2
+Maize,Demo Mandi North (Synthetic),2678.3,110.0,2568.3,last observed,True,3
+Maize,Demo Mandi West (Synthetic),2553.8,35.0,2518.8,Ridge Regression,True,4
+Onion,Demo Mandi Central (Synthetic),2909.76,65.0,2844.76,7-observation mean,True,1
+Onion,Demo Mandi South (Synthetic),2759.46,20.0,2739.46,7-observation mean,True,2
+Onion,Demo Mandi North (Synthetic),2830.53,110.0,2720.53,last observed,True,3
+Onion,Demo Mandi West (Synthetic),2739.22,35.0,2704.22,Ridge Regression,True,4
+Paddy(Common),Demo Mandi Central (Synthetic),3311.82,65.0,3246.82,7-observation mean,True,1
+Paddy(Common),Demo Mandi South (Synthetic),3148.55,20.0,3128.55,Ridge Regression,True,2
+Paddy(Common),Demo Mandi North (Synthetic),3238.0,110.0,3128.0,7-observation mean,True,3
+Paddy(Common),Demo Mandi West (Synthetic),3109.88,35.0,3074.88,7-observation mean,True,4
+Tomato,Demo Mandi Central (Synthetic),1363.27,65.0,1298.27,Ridge Regression,True,1
+Tomato,Demo Mandi South (Synthetic),1282.6,20.0,1262.6,Ridge Regression,True,2
+Tomato,Demo Mandi West (Synthetic),1274.18,35.0,1239.18,last observed,True,3
+Tomato,Demo Mandi North (Synthetic),1321.0,110.0,1211.0,Ridge Regression,True,4
+Wheat,Demo Mandi Central (Synthetic),2731.99,65.0,2666.99,last observed,True,1
+Wheat,Demo Mandi North (Synthetic),2718.21,110.0,2608.21,7-observation mean,True,2
+Wheat,Demo Mandi South (Synthetic),2615.94,20.0,2595.94,Ridge Regression,True,3
+Wheat,Demo Mandi West (Synthetic),2594.47,35.0,2559.47,7-observation mean,True,4

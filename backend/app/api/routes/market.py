@@ -2,9 +2,11 @@
 AgriConnect AI - Market Intelligence & ML Forecasting Routes
 """
 
+import math
 import re
 from typing import Optional
-from fastapi import APIRouter, Depends, File, Query, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from pydantic import BaseModel, Field
 
 from app.core.security import get_current_user
 from app.models.market_price import MarketPrice
@@ -13,16 +15,23 @@ from app.services.market.market_data_service import (
     sync_agmarknet_from_datagov,
     import_agmarknet_csv_bytes,
 )
-from app.services.ml.price_predictor import analyze_crop_market_and_predict
+from app.services.ml.price_predictor import analyze_crop_market_and_predict, rank_market_options
 
 router = APIRouter()
+
+
+class MarketRecommendationRequest(BaseModel):
+    crop_name: str = Field(..., min_length=1)
+    days_ahead: int = Field(default=7, ge=1, le=14)
+    # Keys can be the returned market label or market name; values are farmer-supplied INR/quintal.
+    transport_costs_per_quintal: dict[str, float] = Field(default_factory=dict)
 
 
 @router.get("/prices")
 async def get_market_prices(
     crop_name: Optional[str] = Query(None),
     state: Optional[str] = Query(None),
-    limit: int = Query(100, ge=1, le=500),
+    limit: int = Query(1000, ge=1, le=2000),
 ):
     """Retrieve stored real agricultural market prices with source & last-updated timestamp."""
     query = {}
@@ -31,24 +40,33 @@ async def get_market_prices(
     if state:
         query["state"] = {"$regex": re.escape(state.strip()), "$options": "i"}
 
+    collection = MarketPrice.get_motor_collection()
     records = await MarketPrice.find(query).sort("-fetched_at").limit(limit).to_list()
     latest_updated = records[0].fetched_at.isoformat() if records else None
-    crops = sorted({r.crop_name for r in records})
+    crops = sorted(await collection.distinct("crop_name", query))
+    total_count = await collection.count_documents(query)
 
     return {
-        "count": len(records),
+        "count": total_count,
+        "records_returned": len(records),
         "latest_updated_at": latest_updated,
         "available_crops": crops,
         "records": [
             {
                 "id": str(r.id),
                 "crop_name": r.crop_name,
+                "commodity_group": r.commodity_group,
                 "market_name": r.market_name,
                 "district": r.district,
                 "state": r.state,
                 "min_price": r.min_price,
                 "max_price": r.max_price,
                 "modal_price": r.modal_price,
+                "price": r.price,
+                "msp_price": r.msp_price,
+                "arrival_metric_tonnes": r.arrival_metric_tonnes,
+                "demand_metric": r.demand_metric,
+                "transport_cost_per_quintal_inr": r.transport_cost_per_quintal_inr,
                 "unit": r.unit,
                 "source": r.source,
                 "price_date": r.price_date,
@@ -79,13 +97,36 @@ async def import_market_csv(
 ):
     """Upload an official Agmarknet/eNAM CSV export into MongoDB."""
     content = await file.read()
-    return await import_agmarknet_csv_bytes(content, source_label=f"Agmarknet CSV ({file.filename})")
+    return await import_agmarknet_csv_bytes(content, source_label=f"Uploaded market CSV ({file.filename})")
 
 
 @router.get("/predict")
 async def predict_crop_price(
     crop_name: str = Query(..., min_length=1),
     days_ahead: int = Query(7, ge=1, le=14),
+    expected_price: Optional[float] = Query(None, gt=0),
 ):
-    """Run Scikit-learn price prediction & market analysis on real stored market data."""
-    return await analyze_crop_market_and_predict(crop_name=crop_name, days_ahead=days_ahead)
+    """Forecast prices/arrivals and optionally compare a farmer's expected price."""
+    return await analyze_crop_market_and_predict(
+        crop_name=crop_name,
+        days_ahead=days_ahead,
+        expected_price=expected_price,
+    )
+
+
+@router.post("/recommend")
+async def recommend_market(request: MarketRecommendationRequest):
+    """Rank named markets by forecast price minus supplied transport costs."""
+    if any(
+        value < 0 or not math.isfinite(value)
+        for value in request.transport_costs_per_quintal.values()
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Transport costs must be finite, non-negative INR/quintal values.",
+        )
+    return await rank_market_options(
+        crop_name=request.crop_name,
+        transport_costs_per_quintal=request.transport_costs_per_quintal,
+        days_ahead=request.days_ahead,
+    )
