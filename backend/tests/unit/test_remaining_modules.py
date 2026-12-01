@@ -5,6 +5,7 @@ from fastapi import HTTPException
 
 from app.api.routes.auth import send_mobile_otp, verify_mobile_otp
 from app.schemas.auth import OtpSendRequest, OtpVerifyRequest, UserRegisterRequest
+from app.services.ai.agent_service import normalize_crop_query
 
 
 @pytest.mark.asyncio
@@ -36,3 +37,12 @@ def test_user_register_accepts_all_22_scheduled_indian_languages():
             preferred_language=lang,
         )
         assert req.preferred_language == lang
+
+
+def test_multilingual_crop_name_normalization():
+    assert normalize_crop_query("चावल") == "Rice"
+    assert normalize_crop_query("chawal") == "Rice"
+    assert normalize_crop_query("ಟೊಮೇಟೊ") == "Tomato"
+    assert normalize_crop_query("tomatoes").lower() == "tomato"
+    assert normalize_crop_query("பருத்தி") == "Cotton"
+    assert normalize_crop_query("गेहूं") == "Wheat"

@@ -101,7 +101,13 @@ export default function LiveBiddingPanel({ product, onProductStatusChange }) {
       setSummary(data);
       const minNext =
         data.highest_bid > 0 ? data.highest_bid + 100 : data.expected_price;
-      setBidAmount((prev) => (prev === '' ? String(minNext) : prev));
+      setBidAmount((prev) => {
+        const numericPrev = Number(prev);
+        if (prev === '' || !Number.isFinite(numericPrev) || numericPrev < minNext) {
+          return String(minNext);
+        }
+        return prev;
+      });
     } catch {
       // ignore
     }
@@ -114,6 +120,16 @@ export default function LiveBiddingPanel({ product, onProductStatusChange }) {
       leaveBiddingRoom(product.id);
     };
   }, [product.id, loadBids, joinBiddingRoom, leaveBiddingRoom]);
+
+  useEffect(() => {
+    if (connected) {
+      joinBiddingRoom(product.id);
+      return undefined;
+    }
+    // Fallback polling when WebSocket is disconnected/unauthenticated
+    const timer = window.setInterval(loadBids, 4000);
+    return () => window.clearInterval(timer);
+  }, [connected, product.id, joinBiddingRoom, loadBids]);
 
   useEffect(() => {
     const u1 = subscribe('new_bid', (payload) => {
@@ -132,10 +148,19 @@ export default function LiveBiddingPanel({ product, onProductStatusChange }) {
         loadBids();
       }
     });
+    const u4 = subscribe('listing_updated', (payload) => {
+      if (payload?.product?.id === product.id) {
+        loadBids();
+        if (payload.product.status === 'sold') {
+          onProductStatusChange?.();
+        }
+      }
+    });
     return () => {
       u1();
       u2();
       u3();
+      u4();
     };
   }, [product.id, subscribe, loadBids, onProductStatusChange]);
 

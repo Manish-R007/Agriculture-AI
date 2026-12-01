@@ -51,10 +51,12 @@ export default function BuyerDashboard() {
       setWallet((w) => (w ? { ...w, balance: d.balance } : w));
     });
     const u3 = subscribe('transaction_completed', () => loadData());
+    const u4 = subscribe('listing_updated', () => loadData());
     return () => {
       u1();
       u2();
       u3();
+      u4();
     };
   }, [subscribe, loadData]);
 

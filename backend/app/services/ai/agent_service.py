@@ -25,7 +25,7 @@ from app.models.reward import RewardPoints
 from app.models.wallet import Wallet, WalletTransaction
 from app.models.ai_conversation import AIConversation
 from app.services.market.market_data_service import fetch_realtime_agmarknet_prices
-from app.services.ml.price_predictor import analyze_crop_market_and_predict
+from app.services.ml.price_predictor import analyze_crop_market_and_predict, rank_market_options
 
 
 SYSTEM_PROMPT_TEMPLATE = """You are AgriConnect AI, an intelligent agricultural marketplace assistant for Indian farmers and buyers.
@@ -42,8 +42,9 @@ STRICT DATA INTEGRITY RULES:
 1. NEVER invent, guess, or fabricate crop prices, market prices, crop listings, bid amounts, wallet balances, reward points, equipment prices, or transaction statuses.
 2. Whenever the user asks about their bids, best offers, crop listings, market rates, price forecasts, transactions, reward points, equipment listings, or wallet balance, you MUST call the appropriate tool first.
 3. If a tool returns empty results or says data is unavailable, clearly state that real data is currently unavailable in the database/market feed.
-4. Keep answers clear, practical, and easy to understand for farmers.
-5. STRICT LANGUAGE RULE: You MUST respond in {language_instruction}. Use the natural native script of that language (for example, ಕನ್ನಡ for Kannada, देवनागरी for Hindi/Marathi, தமிழ் for Tamil, తెలుగు for Telugu, বাংলা for Bengali, ગુજરાતી for Gujarati). Do NOT switch to English unless the user spoke or wrote in English.
+    4. Keep answers clear, practical, and easy to understand for farmers.
+5. TOOL LANGUAGE RULE: When calling any tool (`get_real_market_prices`, `get_crop_market_forecast_and_rates`, `get_my_bids_and_best_offers`, `search_equipment_and_deals`), ALWAYS pass `crop_name` and `query` in English (e.g., convert चावल/ಅಕ್ಕಿ -> "Rice", टमाटर/ಟೊಮೇಟೊ -> "Tomato", गेहूं/ಗೋಧಿ -> "Wheat", कपास/ಹತ್ತಿ -> "Cotton").
+6. STRICT LANGUAGE RULE: You MUST respond ONLY in {language_instruction}. Even if earlier conversation turns or database/tool results are in English or another language, translate and write your entire response in {language_instruction} using its natural native script (for example, ಕನ್ನಡ for Kannada, देवनागरी for Hindi/Marathi, தமிழ் for Tamil, తెలుగు for Telugu, বাংলা for Bengali, ગુજરાતી for Gujarati). Do NOT switch to English unless the user's current input is in English.
 {voice_style_rule}"""
 
 LANGUAGE_DISPLAY_NAMES = {
@@ -111,6 +112,74 @@ def _resolve_language_instruction(language: Optional[str]) -> tuple[str, str]:
     return code, f"{display_name} ({code})"
 
 
+_CROP_ALIASES: dict[str, str] = {
+    "चावल": "Rice", "धान": "Paddy", "chawal": "Rice", "dhan": "Paddy",
+    "ಅಕ್ಕಿ": "Rice", "ಭತ್ತ": "Paddy", "akki": "Rice", "bhatta": "Paddy",
+    "அரிசி": "Rice", "நெல்": "Paddy", "బియ్యం": "Rice", "వరి": "Paddy",
+    "तांदूळ": "Rice", "भात": "Rice", "চাল": "Rice", "ধান": "Paddy",
+    "ચોખા": "Rice", "അരി": "Rice", "ਚੌਲ": "Rice", "चाउल": "Rice",
+    "गेहूं": "Wheat", "गेहूँ": "Wheat", "gehun": "Wheat", "ಗೋಧಿ": "Wheat", "godhi": "Wheat",
+    "கோதுமை": "Wheat", "గోధుమ": "Wheat", "गहू": "Wheat", "গম": "Wheat",
+    "ઘઉં": "Wheat", "ഗോതമ്പ്": "Wheat", "ਕਣਕ": "Wheat",
+    "टमाटर": "Tomato", "tamatar": "Tomato", "ಟೊಮೇಟೊ": "Tomato", "ಟೊಮೆಟೊ": "Tomato",
+    "தக்காளி": "Tomato", "టమోటా": "Tomato", "टोमॅटो": "Tomato", "টমেটো": "Tomato",
+    "ટામેટા": "Tomato", "തക്കാളി": "Tomato", "ਟਮਾਟਰ": "Tomato",
+    "प्याज": "Onion", "प्याज़": "Onion", "pyaz": "Onion", "कांदा": "Onion",
+    "ಈರುಳ್ಳಿ": "Onion", "eerulli": "Onion", "வெங்காயம்": "Onion", "ఉల్లిపాయ": "Onion",
+    "পেঁয়াজ": "Onion", "ડુંગળી": "Onion", "സവാള": "Onion", "ਪਿਆਜ਼": "Onion",
+    "आलू": "Potato", "aloo": "Potato", "ಆಲೂಗಡ್ಡೆ": "Potato", "alugadde": "Potato",
+    "உருளைக்கிழங்கு": "Potato", "బంగాళదుంప": "Potato", "बटाटा": "Potato",
+    "আলু": "Potato", "બટાકા": "Potato", "ഉരുളക്കിഴങ്ങ്": "Potato", "ਆਲੂ": "Potato",
+    "कपास": "Cotton", "रुई": "Cotton", "kapas": "Cotton", "ಹತ್ತಿ": "Cotton", "hatti": "Cotton",
+    "பருத்தி": "Cotton", "పత్తి": "Cotton", "कापूस": "Cotton", "তুলা": "Cotton",
+    "કપાસ": "Cotton", "പരുത്തി": "Cotton", "ਕਪਾਹ": "Cotton",
+    "मक्का": "Maize", "भुट्टा": "Maize", "makka": "Maize", "ಮೆಕ್ಕೆಜೋಳ": "Maize",
+    "மக்காச்சோளம்": "Maize", "మొక్కజొన్న": "Maize", "मका": "Maize", "ভুট্টা": "Maize",
+    "મકાઈ": "Maize", "മക്കച്ചോളം": "Maize", "ਮੱਕੀ": "Maize",
+    "मूंगफली": "Groundnut", "mungfali": "Groundnut", "ಕಡಲೆಕಾಯಿ": "Groundnut",
+    "நிலக்கடலை": "Groundnut", "వేరుశెనగ": "Groundnut", "शेंगदाणा": "Groundnut",
+    "চিনাবাদাম": "Groundnut", "મગફળી": "Groundnut", "നിലക്കടല": "Groundnut", "ਮੂੰਗਫਲੀ": "Groundnut",
+    "सोयाबीन": "Soyabean", "soybean": "Soyabean", "ಸೋಯಾಬೀನ್": "Soyabean",
+    "சோயாபீன்": "Soyabean", "సోయాబీన్": "Soyabean", "সয়াবিন": "Soyabean", "સોયાબીન": "Soyabean",
+    "अरहर": "Toor", "तूर": "Toor", "tur": "Toor", "toor": "Toor", "arhar": "Toor",
+    "ತೊಗರಿ": "Toor", "துவரை": "Toor", "కందిపప్పు": "Toor", "অড়হর": "Toor", "તુવેર": "Toor",
+    "मूंग": "Moong", "moong": "Moong", "ಹೆಸರು": "Moong", "பாசிப்பயறு": "Moong",
+    "పెసలు": "Moong", "मूग": "Moong", "মুগ": "Moong", "મગ": "Moong",
+    "उड़द": "Urad", "urad": "Urad", "ಉದ್ದು": "Urad", "உளுந்து": "Urad",
+    "మినుములు": "Urad", "उडीद": "Urad", "અડદ": "Urad",
+    "चना": "Chana", "chana": "Chana", "ಕಡಲೆ": "Chana", "கொண்டைக்கடலை": "Chana",
+    "శనగలు": "Chana", "हरभरा": "Chana", "ছোলা": "Chana", "ચણા": "Chana",
+    "सरसों": "Mustard", "sarson": "Mustard", "ಸಾಸಿವೆ": "Mustard", "கடுகு": "Mustard",
+    "रागी": "Ragi", "ragi": "Ragi", "ರಾಗಿ": "Ragi", "கேழ்வரகு": "Ragi", "రాగులు": "Ragi",
+    "ज्वार": "Jowar", "jowar": "Jowar", "ಜೋಳ": "Jowar", "சோளம்": "Jowar", "జొన్నలు": "Jowar",
+    "बाजरा": "Bajra", "bajra": "Bajra", "ಸಜ್ಜೆ": "Bajra", "கம்பு": "Bajra", "సజ్జలు": "Bajra",
+    "गन्ना": "Sugarcane", "ganna": "Sugarcane", "ಕಬ್ಬು": "Sugarcane", "கரும்பு": "Sugarcane", "చెరకు": "Sugarcane",
+    "नारियल": "Copra", "खोपरा": "Copra", "copra": "Copra", "ತೆಂಗಿನಕಾಯಿ": "Copra", "ಕೊಬ್ಬರಿ": "Copra", "தேங்காய்": "Copra",
+}
+
+
+def normalize_crop_query(crop_name: str) -> str:
+    """Translate regional Indian crop names/transliterations and plurals to canonical English crop names."""
+    c = crop_name.strip()
+    if not c:
+        return ""
+    lower = c.lower()
+    if lower in _CROP_ALIASES:
+        return _CROP_ALIASES[lower]
+    if c in _CROP_ALIASES:
+        return _CROP_ALIASES[c]
+    for alias, canonical in _CROP_ALIASES.items():
+        if alias in lower or alias in c:
+            return canonical
+    if lower.endswith("oes") and len(lower) > 4:
+        return c[:-2]
+    if lower.endswith("ies") and len(lower) > 4:
+        return c[:-3] + "y"
+    if lower.endswith("s") and not lower.endswith("ss") and len(lower) > 3:
+        return c[:-1]
+    return c
+
+
 def _build_user_tools(user: User):
     """Create LangChain tools scoped to the authenticated user and live MongoDB."""
     uid = str(user.id)
@@ -121,7 +190,7 @@ def _build_user_tools(user: User):
         query = {"status": {"$in": ["active", "bidding"]}}
         if crop_name.strip():
             query["crop_name"] = {
-                "$regex": re.escape(crop_name.strip()),
+                "$regex": re.escape(normalize_crop_query(crop_name)),
                 "$options": "i",
             }
         products = await Product.find(query).sort("-created_at").limit(10).to_list()
@@ -179,21 +248,10 @@ def _build_user_tools(user: User):
             }
         )
 
-    def _normalize_crop_query(crop_name: str) -> str:
-        c = crop_name.strip()
-        lower = c.lower()
-        if lower.endswith("oes") and len(lower) > 4:
-            return c[:-2]
-        if lower.endswith("ies") and len(lower) > 4:
-            return c[:-3] + "y"
-        if lower.endswith("s") and not lower.endswith("ss") and len(lower) > 3:
-            return c[:-1]
-        return c
-
     @tool
     async def get_real_market_prices(crop_name: str = "", state: str = "") -> str:
-        """Fetch live market prices (data.gov.in Agmarknet or TGK Agro Live Feed) for a crop and fall back to stored MongoDB market records."""
-        normalized_crop = _normalize_crop_query(crop_name) if crop_name.strip() else ""
+        """Fetch live market prices (data.gov.in Agmarknet or TGK Agro Live Feed) for a crop and fall back to stored MongoDB market records. Pass crop_name in English (e.g. Rice, Wheat, Tomato, Cotton)."""
+        normalized_crop = normalize_crop_query(crop_name) if crop_name.strip() else ""
         live_status = (
             await fetch_realtime_agmarknet_prices(
                 crop_name=normalized_crop,
@@ -203,20 +261,32 @@ def _build_user_tools(user: User):
             if normalized_crop
             else {"live_fetched": False, "platform": "TGK Agro Live Feed", "records_fetched": 0}
         )
-        query = {}
+        base_query = {}
         if normalized_crop:
-            query["crop_name"] = {
+            base_query["crop_name"] = {
                 "$regex": re.escape(normalized_crop),
                 "$options": "i",
             }
         if state.strip():
-            query["state"] = {
+            base_query["state"] = {
                 "$regex": re.escape(state.strip()),
                 "$options": "i",
             }
-        prices = await MarketPrice.find(query).sort([("price_date", -1), ("fetched_at", -1)]).limit(10).to_list()
+
+        # Prefer real/live or uploaded Agmarknet CSV records over synthetic demo rows
+        real_query = {**base_query, "source": {"$not": {"$regex": "Synthetic", "$options": "i"}}}
+        prices = await MarketPrice.find(real_query).sort([("price_date", -1), ("fetched_at", -1)]).limit(10).to_list()
         if not prices and state.strip() and normalized_crop:
-            # Retry without state filter if state-specific records are unavailable
+            # Retry without state filter on real/live records
+            prices = await MarketPrice.find(
+                {
+                    "crop_name": {"$regex": re.escape(normalized_crop), "$options": "i"},
+                    "source": {"$not": {"$regex": "Synthetic", "$options": "i"}},
+                }
+            ).sort([("price_date", -1), ("fetched_at", -1)]).limit(10).to_list()
+        if not prices:
+            prices = await MarketPrice.find(base_query).sort([("price_date", -1), ("fetched_at", -1)]).limit(10).to_list()
+        if not prices and state.strip() and normalized_crop:
             prices = await MarketPrice.find(
                 {"crop_name": {"$regex": re.escape(normalized_crop), "$options": "i"}}
             ).sort([("price_date", -1), ("fetched_at", -1)]).limit(10).to_list()
@@ -230,25 +300,30 @@ def _build_user_tools(user: User):
                     "note": "No market price records are currently available for that crop. Sync Market Intelligence or import a CSV.",
                 }
             )
+        top_source = prices[0].source or live_status.get("platform", "Stored Market Records")
+        matched_live = (
+            live_status.get("live_fetched", False)
+            and (live_status.get("matched_records", 1) > 0 or "TGK Agro" in top_source or "data.gov.in" in top_source)
+        )
         return json.dumps(
             {
                 "count": len(prices),
-                "platform": live_status.get("platform", "TGK Agro Live Feed"),
-                "live_fetched": live_status.get("live_fetched", False),
-                "live_records_fetched": live_status.get("records_fetched", 0),
+                "platform": top_source,
+                "live_fetched": matched_live,
+                "instruction": "Report the exact price/modal_price, unit, market_name, state (never invent a state name), price_date, and source from the records below.",
                 "prices": [
                     {
                         "crop_name": m.crop_name,
-                        "market_name": m.market_name,
+                        "market_name": m.market_name or "All-India / National Average",
                         "district": m.district,
-                        "state": m.state,
+                        "state": m.state or "All-India",
                         "min_price": m.min_price,
                         "max_price": m.max_price,
                         "modal_price": m.modal_price if m.modal_price is not None else m.price,
                         "price": m.price if m.price is not None else m.modal_price,
                         "unit": m.unit,
                         "source": m.source,
-                        "price_date": m.price_date.isoformat() if m.price_date else None,
+                        "price_date": m.price_date.strftime("%Y-%m-%d") if m.price_date else None,
                         "fetched_at": m.fetched_at.isoformat(),
                     }
                     for m in prices
@@ -383,15 +458,48 @@ def _build_user_tools(user: User):
 
     @tool
     async def get_crop_market_forecast_and_rates(crop_name: str) -> str:
-        """Analyze market price trends, ML forecast, arrival/demand trends, and active platform rates for a crop."""
-        if not crop_name.strip():
+        """Analyze market price trends, ML forecast, arrival/demand trends, and active platform rates for a crop. Pass crop_name in English."""
+        normalized = normalize_crop_query(crop_name) if crop_name.strip() else ""
+        if not normalized:
             return json.dumps({"available": False, "note": "Please specify a crop name to forecast."})
-        analysis = await analyze_crop_market_and_predict(crop_name=crop_name.strip(), days_ahead=7)
+        analysis = await analyze_crop_market_and_predict(crop_name=normalized, days_ahead=7)
         return json.dumps(analysis, default=str)
 
     @tool
+    async def recommend_best_markets(
+        crop_name: str,
+        quantity_quintals: float = 1.0,
+        location: str = "",
+    ) -> str:
+        """Recommend the most profitable markets/mandis based on crop, quantity (in quintals), and farmer location."""
+        normalized = normalize_crop_query(crop_name) if crop_name.strip() else ""
+        if not normalized:
+            return json.dumps({"available": False, "note": "Please specify a crop name to recommend markets."})
+
+        farm_loc = getattr(user, "farm_location", None) or {}
+        origin_lat = farm_loc.get("lat") if isinstance(farm_loc, dict) else None
+        origin_lon = farm_loc.get("lng") if isinstance(farm_loc, dict) else None
+        qty = max(float(quantity_quintals or 1.0), 0.1)
+
+        ranking = await rank_market_options(
+            crop_name=normalized,
+            transport_costs_per_quintal={},
+            days_ahead=7,
+            origin_lat=origin_lat,
+            origin_lon=origin_lon,
+        )
+        markets = ranking.get("ranked_markets") or []
+        for m in markets:
+            net_p = m.get("net_price_per_quintal") or m.get("forecast_price_per_quintal")
+            if net_p is not None:
+                m["estimated_total_value_inr"] = round(float(net_p) * qty, 2)
+        ranking["quantity_quintals"] = qty
+        ranking["farmer_location"] = location.strip() or getattr(user, "district", None) or getattr(user, "state", None) or "India"
+        return json.dumps(ranking, default=str)
+
+    @tool
     async def search_equipment_and_deals(query: str = "", category: str = "") -> str:
-        """Search available agricultural tools, equipment, and offers in the Equipment Marketplace."""
+        """Search available agricultural tools, equipment, company-sponsored offers, and reward-point discounts in the Equipment Marketplace."""
         eq_query = {"status": "available"}
         if category.strip():
             eq_query["category"] = {"$regex": re.escape(category.strip()), "$options": "i"}
@@ -410,7 +518,12 @@ def _build_user_tools(user: User):
                         "category": e.category,
                         "brand": e.brand,
                         "condition": e.condition,
-                        "price_inr": e.price,
+                        "original_price_inr": e.price,
+                        "discount_percent": e.discount_percent,
+                        "discounted_price_inr": round(e.price * (1.0 - (e.discount_percent or 0.0) / 100.0), 2),
+                        "is_company_offer": e.is_company_offer,
+                        "sponsor_company": e.sponsor_company,
+                        "reward_points_discount": e.reward_points_discount,
                         "negotiable": e.negotiable,
                         "location": e.location,
                         "seller_name": e.seller_name,
@@ -457,6 +570,7 @@ def _build_user_tools(user: User):
         get_my_bids_and_best_offers,
         get_real_market_prices,
         get_crop_market_forecast_and_rates,
+        recommend_best_markets,
         get_my_transactions,
         get_my_reward_points,
         search_equipment_and_deals,
@@ -545,6 +659,11 @@ async def run_agricultural_chat(
             convo = None
 
     normalized_lang, language_instruction = _resolve_language_instruction(language)
+    if normalized_lang == "auto":
+        from app.services.voice.deepgram_service import detect_script_language
+        inferred = detect_script_language(message)
+        if inferred:
+            normalized_lang, language_instruction = _resolve_language_instruction(inferred)
     now = datetime.now(timezone.utc)
     if not convo:
         convo = AIConversation(
@@ -637,8 +756,9 @@ async def run_agricultural_chat(
                 HumanMessage(
                     content=(
                         "\n\n".join(tool_outputs)
-                        + f"\n\nNow answer the user's question clearly in {language_instruction} "
-                        "using ONLY the real data above. Do NOT output raw JSON or tool call syntax."
+                        + f"\n\nNow answer the user's question clearly and ONLY in {language_instruction} "
+                        f"(translate any English tool values into {language_instruction}). "
+                        "Do NOT output raw JSON or tool call syntax."
                     )
                 )
             )
@@ -647,6 +767,27 @@ async def run_agricultural_chat(
 
         reply_text = response.content if isinstance(response.content, str) else str(response.content)
         reply_text = re.sub(r'\{"(?:name|tool)"\s*:.*$', "", reply_text, flags=re.DOTALL).strip()
+
+        # Final language-lock guard: if target language is a non-English Indic language
+        # and the LLM replied in English/wrong script, translate it cleanly into the target language.
+        if reply_text and normalized_lang not in ("auto", "en"):
+            from app.services.voice.deepgram_service import detect_script_language
+            expected_script = "hi" if normalized_lang in ("mr", "ne", "sa", "kok", "mai", "brx", "doi") else normalized_lang
+            actual_script = detect_script_language(reply_text)
+            if expected_script in ("kn", "hi", "ta", "te", "bn", "gu", "ml", "pa", "or", "ur") and actual_script != expected_script:
+                translated = await llm.ainvoke([
+                    SystemMessage(
+                        content=(
+                            f"Translate the assistant's reply accurately into {language_instruction} using its native script. "
+                            "Preserve all numbers, crop prices, and units. Output ONLY the translated reply."
+                        )
+                    ),
+                    HumanMessage(content=reply_text),
+                ])
+                translated_text = translated.content if isinstance(translated.content, str) else str(translated.content)
+                if translated_text.strip():
+                    reply_text = translated_text.strip()
+
         if not reply_text:
             reply_text = "I could not generate a response. Please try rephrasing your question."
     except Exception as exc:

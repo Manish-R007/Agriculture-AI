@@ -306,10 +306,16 @@ async def browser_voice_chat(
 
     stt_language = normalize_language_code(transcript.get("language"))
     script_language = detect_script_language(user_text)
-    if script_language and (not stt_language or stt_language == "en"):
+    if selected_language:
+        # Respect explicit dropdown selection unless auto-script clearly indicates a different Indic script
+        if script_language and not (selected_language in ("mr", "ne") and script_language == "hi"):
+            spoken_language = script_language if selected_language == "en" else selected_language
+        else:
+            spoken_language = selected_language
+    elif script_language:
         spoken_language = script_language
     else:
-        spoken_language = stt_language or selected_language
+        spoken_language = stt_language or "en"
 
     target_language = spoken_language or "auto"
     ai_result = await run_agricultural_chat(
@@ -320,11 +326,18 @@ async def browser_voice_chat(
         is_voice=True,
     )
     reply = ai_result["reply"].strip()
-    tts_language = resolve_tts_language(
-        spoken_language,
-        detect_script_language(reply),
-        selected_language,
-    )
+    reply_script = detect_script_language(reply)
+    if reply_script:
+        if spoken_language in ("mr", "ne", "sa", "kok") and reply_script == "hi":
+            tts_language = spoken_language
+        else:
+            tts_language = reply_script
+    else:
+        tts_language = "en" if spoken_language == "en" else resolve_tts_language(
+            spoken_language,
+            reply_script,
+            selected_language,
+        )
 
     audio_base64 = None
     tts_error = None

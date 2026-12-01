@@ -101,6 +101,7 @@ def test_agent_exposes_all_platform_tools():
         "get_my_bids_and_best_offers",
         "get_real_market_prices",
         "get_crop_market_forecast_and_rates",
+        "recommend_best_markets",
         "get_my_transactions",
         "get_my_reward_points",
         "search_equipment_and_deals",

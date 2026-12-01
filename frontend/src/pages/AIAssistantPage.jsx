@@ -17,6 +17,10 @@ const VOICE_LANGUAGES = [
   { code: 'mr', label: 'Marathi (मराठी)' },
   { code: 'bn', label: 'Bengali (বাংলা)' },
   { code: 'gu', label: 'Gujarati (ગુજરાતી)' },
+  { code: 'ml', label: 'Malayalam (മലയാളം)' },
+  { code: 'pa', label: 'Punjabi (ਪੰਜਾਬੀ)' },
+  { code: 'or', label: 'Odia (ଓଡ଼ିଆ)' },
+  { code: 'ur', label: 'Urdu (اردو)' },
 ];
 
 export default function AIAssistantPage() {

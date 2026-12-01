@@ -62,9 +62,11 @@ export default function FarmerDashboard() {
       }
     });
     const unsubTx = subscribe('transaction_completed', () => loadData());
+    const unsubListing = subscribe('listing_updated', () => loadData());
     return () => {
       unsubNotif();
       unsubTx();
+      unsubListing();
     };
   }, [subscribe, loadData]);
 
