@@ -245,7 +245,7 @@ def _simulate_forecast(
     current_date = simulated[-1]["date"] + timedelta(days=1)
     while current_date <= end_date:
         x = _features(simulated, current_date, target)
-        if method == "Ridge Regression" and model is not None and x is not None:
+        if method in ("Ridge Regression", "Gradient Boosting") and model is not None and x is not None:
             value = float(model.predict(np.asarray([x]))[0])
         else:
             value = _baseline(simulated, target, method, current_date)
@@ -356,7 +356,7 @@ def _forecast_target(series: list[dict], target: str, days_ahead: int) -> dict:
         model_mae = best_ml_mae
     else:
         selected_method = baseline_method
-        model_mae = ml_maes.get("Ridge Regression")
+        model_mae = best_ml_mae
 
     all_history = list(observed)
     full_model = (
@@ -381,7 +381,7 @@ def _forecast_target(series: list[dict], target: str, days_ahead: int) -> dict:
         "available": bool(predictions),
         "records_count": len(observed),
         "selected_method": selected_method,
-        "validation_records": len(validation_actual),
+        "validation_records": max((len(v) for v in validation_actual.values()), default=0),
         "note": (
             None
             if len(observed) >= MIN_VALIDATED_RECORDS
@@ -627,7 +627,7 @@ async def analyze_crop_market_and_predict(
             "predicted_price": round(value, 2),
             "predicted_modal_price": round(value, 2),
             "method": price_forecast.get("selected_method"),
-            "is_ml_prediction": price_forecast.get("selected_method") == "Ridge Regression",
+            "is_ml_prediction": price_forecast.get("selected_method") in ("Ridge Regression", "Gradient Boosting"),
         }
         for dt, value in price_points
     ]
